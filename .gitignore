@@ -1,0 +1,12 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+*.iml
+.idea/
+.vscode/
+/target/
+**/*.rs.bk
+Cargo.lock
+.env
+*.pem
