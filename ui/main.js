@@ -171,6 +171,44 @@ if ($("nftAddTraitBtn")) $("nftAddTraitBtn").addEventListener("click", addTraitR
 if ($("nftCreateBtn")) $("nftCreateBtn").addEventListener("click", function () { const collection = $("nftCollection").value.trim(), name = $("nftName").value.trim(); if (!collection || !name) { toast("Заполни коллекцию и название", "bad"); return; } nfts.push({ collection: collection, name: name, desc: $("nftDesc").value.trim(), image: $("nftImage").value || "🎨", bg: $("nftBg").value, supply: parseInt($("nftSupply").value || 1), royalty: parseInt($("nftRoyalty").value || 0), traits: getTraits(), contract: genContract(), created: Date.now() }); localStorage.setItem("qxv_nfts", JSON.stringify(nfts)); renderNfts(); toast(name + " создан (демо)", "ok"); $("nftName").value = ""; $("nftDesc").value = ""; $("nftTraits").innerHTML = ""; });
 if ($("nftPreviewBtn")) $("nftPreviewBtn").addEventListener("click", function () { const traits = getTraits(); openModal('<h3>Превью NFT</h3><div class="nft-preview"><div class="nft-preview-img" style="background:' + $("nftBg").value + '">' + ($("nftImage").value || "🎨") + '</div><div class="nft-preview-body"><strong>' + ($("nftName").value || "NFT") + '</strong><span class="muted">' + ($("nftCollection").value || "Collection") + '</span><p class="muted xs">' + ($("nftDesc").value || "—") + "</p>" + (traits.length ? '<div class="nft-preview-traits">' + traits.map(function (t) { return '<span class="trait-chip"><strong>' + t.type + ":</strong> " + t.value + "</span>"; }).join("") + "</div>" : "") + '</div></div><div class="row end"><button id="nftPrevClose" class="btn ghost">Закрыть</button></div>'); $("nftPrevClose").addEventListener("click", closeModal); });
 
+if ($("exportMnemonicBtn")) $("exportMnemonicBtn").addEventListener("click", function () {
+  const target = curName || (wallets.length ? wallets[0].name : null);
+  if (!target) { toast("Нет кошелька", "bad"); return; }
+  showL3("Экспорт мнемоники (24 слова)", '<div class="seed-warn">⚠️ Запиши эти 24 слова в правильном порядке. Кто их увидит — получит полный доступ.</div><div class="seed-display" id="mnemonicOut" style="font-size:16px;line-height:1.8">[введи пароль и нажми кнопку]</div><label>Пароль кошелька «' + target + '»</label><input id="mnemonicPw" type="password" /><div class="row end"><button id="mnemonicShow" class="btn primary">Показать и скопировать</button></div>', function () {});
+  $("mnemonicShow").addEventListener("click", async function () {
+    try {
+      const mnemonic = await inv("export_mnemonic", { name: target, password: $("mnemonicPw").value });
+      $("mnemonicOut").textContent = mnemonic;
+      const ta = document.createElement("textarea");
+      ta.value = mnemonic;
+      ta.className = "sr-only";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+      toast("Мнемоника скопирована — 24 слова", "ok");
+    } catch (e) { toast(String(e), "bad"); }
+  });
+});
+
+if ($("importMnemonicBtn")) $("importMnemonicBtn").addEventListener("click", function () {
+  openModal('<h3>Импорт из мнемоники</h3><label>Имя кошелька</label><input id="impMnemName" value="restored" /><label>24 слова (через пробел)</label><textarea id="impMnemonic" rows="4" placeholder="abandon ability able ..."></textarea><label>Новый пароль (от 8)</label><input id="impMnemPw" type="password" /><div class="row end"><button id="impMnemCancel" class="btn ghost">Отмена</button><button id="impMnemOk" class="btn primary">Импортировать</button></div>');
+  $("impMnemCancel").addEventListener("click", closeModal);
+  $("impMnemOk").addEventListener("click", async function () {
+    const name = $("impMnemName").value.trim() || "restored";
+    const mnemonic = $("impMnemonic").value.trim();
+    const pw = $("impMnemPw").value;
+    if (!/^[a-z]+( [a-z]+){23}$/.test(mnemonic)) { toast("Введи 24 слова через пробел", "bad"); return; }
+    if (pw.length < 8) { toast("Пароль от 8 символов", "bad"); return; }
+    try {
+      await inv("import_mnemonic", { name: name, mnemonic: mnemonic, password: pw });
+      closeModal();
+      toast("Кошелёк импортирован из мнемоники", "ok");
+      await refresh();
+    } catch (e) { toast(String(e), "bad"); }
+  });
+});
+
 if ($("exportSeedBtn")) $("exportSeedBtn").addEventListener("click", function () {
   const target = curName || (wallets.length ? wallets[0].name : null);
   if (!target) { toast("Нет кошелька", "bad"); return; }
