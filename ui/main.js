@@ -1,11 +1,13 @@
 const inv = window.__TAURI__.core.invoke;
 const $ = (id) => document.getElementById(id);
-let pending = null;
+let pending = null, l3Cb = null;
 let history = JSON.parse(localStorage.getItem("qxv_history") || "[]");
 let hidden = new Set(JSON.parse(localStorage.getItem("qxv_hidden") || "[]"));
 let custom = JSON.parse(localStorage.getItem("qxv_custom") || "[]");
-let trSide = "buy";
-let trPairSym = "QXV";
+let trSide = "buy", trPairSym = "QXV";
+let capsules = JSON.parse(localStorage.getItem("qxv_capsules") || "null") || DEMO.CAPSULES;
+let heirs = JSON.parse(localStorage.getItem("qxv_heirs") || "null") || DEMO.HEIRS;
+let trusted = JSON.parse(localStorage.getItem("qxv_trusted") || "null") || DEMO.TRUSTED;
 
 function toast(msg, kind) { const t = $("toast"); t.textContent = msg; t.className = "toast show " + (kind || ""); clearTimeout(t._h); t._h = setTimeout(() => { t.className = "toast"; }, 4000); }
 async function copy(text) { try { await navigator.clipboard.writeText(text); } catch { const t = document.createElement("textarea"); t.value = text; t.className = "sr-only"; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); } toast("Скопировано", "ok"); }
@@ -15,6 +17,17 @@ function allTokens() { return Object.keys(DEMO.ASSETS).concat(custom.map((c) => 
 function priceOf(sym) { return DEMO.ASSETS[sym] ? DEMO.ASSETS[sym].price : (custom.find((c) => c.sym === sym) || {}).price || 0; }
 function iconOf(sym) { const a = DEMO.ASSETS[sym]; const c = custom.find((x) => x.sym === sym); return { icon: a ? a.icon : (c ? c.sym[0] : "?"), color: a ? a.color : "#64748b" }; }
 function holdings() { const h = Object.assign({}, DEMO.PORTFOLIO); custom.forEach((c) => { if (c.own) h[c.sym] = c.own; }); return h; }
+
+function showL3(desc, bodyHtml, onConfirm) {
+  $("l3Desc").textContent = desc;
+  $("l3Body").innerHTML = bodyHtml;
+  $("l3").hidden = false;
+  l3Cb = onConfirm;
+}
+$("l3Cancel").addEventListener("click", () => { $("l3").hidden = true; l3Cb = null; });
+$("l3ConfirmBtn").addEventListener("click", () => { if (l3Cb) l3Cb(); $("l3").hidden = true; l3Cb = null; });
+$("l3").addEventListener("click", (e) => { if (e.target.classList.contains("modal-back")) { $("l3").hidden = true; l3Cb = null; } });
+$("modal2").addEventListener("click", (e) => { if (e.target.classList.contains("modal-back")) $("modal2").hidden = true; });
 
 function renderTicker() {
   const items = Object.keys(DEMO.ASSETS).filter((s) => s !== "wQXV").map((s) => { const a = DEMO.ASSETS[s]; return `<span class="tk"><b>${s}/USDT</b> ${DEMO.fmtUsd(a.price)} ${chgSpan(a.chg)}</span>`; }).join("");
@@ -30,14 +43,13 @@ function renderPortfolio() {
   let acc = 0; const segs = [];
   rows.forEach((s) => { const share = (hold[s] * priceOf(s) / (total || 1)) * 360; segs.push(`${iconOf(s).color} ${acc}deg ${acc + share}deg`); acc += share; });
   $("donut").style.background = `conic-gradient(${segs.join(",")})`;
-  $("assetList").innerHTML = rows.map((s, i) => { const ic = iconOf(s), p = priceOf(s), v = hold[s] * p; return `<div class="asset-row"><div class="asset-ico" style="background:${ic.color}">${ic.icon}</div><div class="asset-info"><strong>${s}</strong><span class="muted xs">${DEMO.fmtUsd(p)}</span></div>${sparkSvg(1000 + i * 7, 80, 28, ic.color)}<div class="asset-right"><span>${DEMO.fmtNum(v)}</span><span class="muted xs">${DEMO.fmtNum(hold[s])} ${s}</span></div><div class="asset-acts">${s === "wQXV" ? `<button class="btn ghost small" data-bridge="1">Мост</button>` : ""}<button class="icon-btn" data-hide="${s}" title="Скрыть">×</button></div></div>`; }).join("") || '<p class="muted xs">Все активы скрыты</p>';
+  $("assetList").innerHTML = rows.map((s, i) => { const ic = iconOf(s), p = priceOf(s), v = hold[s] * p; return `<div class="asset-row"><div class="asset-ico" style="background:${ic.color}">${ic.icon}</div><div class="asset-info"><strong>${s}</strong><span class="muted xs">${DEMO.fmtUsd(p)}</span></div>${sparkSvg(1000 + i * 7, 80, 28, ic.color)}<div class="asset-right"><span>${DEMO.fmtNum(v)}</span><span class="muted xs">${DEMO.fmtNum(hold[s])} ${s}</span></div><div class="asset-acts">${s === "wQXV" ? `<button class="btn ghost small" data-goto="wrap">Мост</button>` : ""}<button class="icon-btn" data-hide="${s}" title="Скрыть">×</button></div></div>`; }).join("") || '<p class="muted xs">Все активы скрыты</p>';
   document.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => { hidden.add(b.dataset.hide); localStorage.setItem("qxv_hidden", JSON.stringify([...hidden])); renderPortfolio(); }));
-  document.querySelectorAll("[data-bridge]").forEach((b) => b.addEventListener("click", openBridge));
 }
 
 function renderMarkets() {
   const q = $("mkSearch").value.toUpperCase();
-  const syms = ["QXV", "BTC", "ETH", "SOL", "TON", "wQXV", "USDT", "USDC"].filter((s) => s.includes(q));
+  const syms = ["QXV", "BTC", "ETH", "SOL", "TON", "ADA", "DOT", "AVAX", "MATIC", "BNB", "TRX", "NEAR", "APT", "wQXV", "USDT", "USDC"].filter((s) => s.includes(q));
   $("mkBody").innerHTML = syms.map((s, i) => { const a = DEMO.ASSETS[s]; return `<div class="mk-row" data-pair="${s}"><span class="mk-pair"><div class="asset-ico" style="width:32px;height:32px;font-size:14px;background:${a.color}">${a.icon}</div>${s}/USDT</span><span>${DEMO.fmtUsd(a.price)}</span><span>${chgSpan(a.chg)}</span><span class="muted">${(a.vol / 1e6).toFixed(1)}M</span><span>${sparkSvg(2000 + i * 13, 100, 30, a.chg >= 0 ? "#10b981" : "#ef4444")}</span></div>`; }).join("");
   document.querySelectorAll(".mk-row").forEach((r) => r.addEventListener("click", () => { trPairSym = r.dataset.pair; showTab("trade"); }));
 }
@@ -68,11 +80,24 @@ function renderTrade() {
   drawCandles();
 }
 
-function openBridge() {
-  $("modal2Body").innerHTML = `<h3>Мост wQXV <span class="chip">демо</span></h3><p class="muted xs">QXV ↔ wQXV 1:1. На сети — lock/mint через qxv-bridge + STARK proof-of-reserves.</p><div class="row" style="margin-top:14px"><button class="btn primary flex1" data-wrap="1">Wrap QXV → wQXV</button><button class="btn ghost flex1" data-wrap="0">Unwrap</button></div><label>Количество</label><input id="brAmt" placeholder="0.00" /><div class="row end"><button class="btn ghost" id="brClose">Закрыть</button></div>`;
-  $("modal2").hidden = false;
-  $("brClose").addEventListener("click", () => { $("modal2").hidden = true; });
-  document.querySelectorAll("[data-wrap]").forEach((b) => b.addEventListener("click", () => { const amt = parseFloat($("brAmt").value || 0); if (!(amt > 0)) { toast("Введи количество", "bad"); return; } toast((b.dataset.wrap === "1" ? "Wrap" : "Unwrap") + " " + amt + " — демо (мост на Stage 0)", "ok"); $("modal2").hidden = true; }));
+function renderCapsules() {
+  $("capsuleList").innerHTML = capsules.map((c, i) => `<div class="cap-item"><div class="cap-ico">📦</div><div><strong>${c.note}</strong><span class="muted">Кому: ${c.to} · ${c.amount.toLocaleString()} QXV · разблокировка ${c.date}</span></div><span class="cap-status ${c.status}">${c.status === "locked" ? "Запечатано" : "Открыто"}</span></div>`).join("") || '<p class="muted xs">Нет капсул</p>';
+}
+
+function renderHeirs() {
+  const total = heirs.reduce((s, h) => s + h.share, 0);
+  $("heirList").innerHTML = heirs.map((h, i) => `<div class="heir-item"><div class="heir-ico">👤</div><div><strong>${h.name}</strong><span class="muted">Доля: ${h.share}% · ${h.verified ? "подтверждён" : "ожидает подтверждения"}</span></div><div><span class="heir-share">${h.share}%</span><br><span class="heir-verified ${h.verified ? "yes" : "no"}">${h.verified ? "✓" : "⏳"}</span></div></div>`).join("") + `<div class="muted xs" style="margin-top:10px">Всего распределено: ${total}%${total < 100 ? " (остаток → казна)" : ""}</div>`;
+}
+
+function renderTrusted() {
+  $("trustedList").innerHTML = trusted.map((t, i) => `<div class="trust-item"><div class="trust-ico">🔑</div><div><strong>${t.name}</strong><span class="muted">Ключ: ${t.key} · добавлен ${t.added}</span></div><button class="icon-btn" data-rm-trust="${i}" title="Удалить">×</button></div>`).join("") || '<p class="muted xs">Нет доверенных контактов</p>';
+  document.querySelectorAll("[data-rm-trust]").forEach((b) => b.addEventListener("click", () => { trusted.splice(+b.dataset.rmTrust, 1); localStorage.setItem("qxv_trusted", JSON.stringify(trusted)); renderTrusted(); toast("Контакт удалён", "ok"); }));
+}
+
+function renderWrap() {
+  const hold = holdings();
+  $("wbQxv").textContent = DEMO.fmtNum(hold.QXV || 0) + " QXV";
+  $("wbWqxv").textContent = DEMO.fmtNum(hold.wQXV || 0) + " wQXV";
 }
 
 function renderNft() {
@@ -111,7 +136,7 @@ function renderHistory() {
 function pushHistory(tx) { history.push(tx); localStorage.setItem("qxv_history", JSON.stringify(history)); renderHistory(); }
 
 function showTab(name) {
-  for (const t of ["overview", "markets", "trade", "send", "receive", "swap", "nft", "fiat", "earn", "history", "settings"]) $("tab-" + t).hidden = t !== name;
+  for (const t of ["overview", "markets", "trade", "send", "receive", "swap", "nft", "fiat", "earn", "history", "settings", "vault", "capsules", "heirs", "recover", "wrap"]) $("tab-" + t).hidden = t !== name;
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   if (name === "markets") renderMarkets();
   if (name === "trade") renderTrade();
@@ -119,6 +144,10 @@ function showTab(name) {
   if (name === "nft") renderNft();
   if (name === "earn") renderEarn();
   if (name === "history") renderHistory();
+  if (name === "capsules") renderCapsules();
+  if (name === "heirs") renderHeirs();
+  if (name === "recover") renderTrusted();
+  if (name === "wrap") renderWrap();
 }
 
 async function refresh() {
@@ -146,18 +175,68 @@ $("addTokenBtn").addEventListener("click", () => {
   $("ctOk").addEventListener("click", () => { const sym = ($("ctSym").value || "").toUpperCase().trim(); const pr = parseFloat($("ctPrice").value || 0), ow = parseFloat($("ctOwn").value || 0); if (!sym || !(pr > 0)) { toast("Заполни символ и цену", "bad"); return; } custom.push({ sym, price: pr, own: ow }); localStorage.setItem("qxv_custom", JSON.stringify(custom)); $("modal2").hidden = true; renderPortfolio(); toast(sym + " добавлен (демо)", "ok"); });
 });
 
+$("newCapsuleBtn").addEventListener("click", () => {
+  $("modal2Body").innerHTML = `<h3>Новая капсула <span class="chip">демо</span></h3><label>Кому (@name)</label><input id="capTo" placeholder="@мама" /><label>Сумма, QXV</label><input id="capAmt" placeholder="1000" /><label>Дата разблокировки</label><input id="capDate" type="date" /><label>Сообщение</label><input id="capNote" placeholder="На день рождения" /><div class="row end"><button id="capCancel" class="btn ghost">Отмена</button><button id="capOk" class="btn primary">Запечатать</button></div>`;
+  $("modal2").hidden = false;
+  $("capCancel").addEventListener("click", () => { $("modal2").hidden = true; });
+  $("capOk").addEventListener("click", () => { const to = $("capTo").value.trim(), amt = parseFloat($("capAmt").value || 0), date = $("capDate").value, note = $("capNote").value; if (!to || !(amt > 0) || !date) { toast("Заполни все поля", "bad"); return; } capsules.push({ to, amount: amt, date, note, status: "locked" }); localStorage.setItem("qxv_capsules", JSON.stringify(capsules)); $("modal2").hidden = true; renderCapsules(); toast("Капсула запечатана (демо)", "ok"); pushHistory({ kind: "capsule", title: "Капсула создана", sub: to + " · " + date, amount: amt + " QXV", ts: Date.now() }); });
+});
+
+$("addHeirBtn").addEventListener("click", () => {
+  $("modal2Body").innerHTML = `<h3>Добавить наследника <span class="chip">демо</span></h3><label>@name</label><input id="hName" placeholder="@брат" /><label>Доля, %</label><input id="hShare" type="number" placeholder="30" /><div class="row end"><button id="hCancel" class="btn ghost">Отмена</button><button id="hOk" class="btn primary">Добавить</button></div>`;
+  $("modal2").hidden = false;
+  $("hCancel").addEventListener("click", () => { $("modal2").hidden = true; });
+  $("hOk").addEventListener("click", () => { const name = $("hName").value.trim(), share = parseInt($("hShare").value || 0); if (!name || !(share > 0)) { toast("Заполни имя и долю", "bad"); return; } heirs.push({ name, share, verified: false }); localStorage.setItem("qxv_heirs", JSON.stringify(heirs)); $("modal2").hidden = true; renderHeirs(); toast("Наследник добавлен (демо)", "ok"); });
+});
+
+$("addTrustedBtn").addEventListener("click", () => {
+  $("modal2Body").innerHTML = `<h3>Добавить доверенный контакт <span class="chip">демо</span></h3><label>@name</label><input id="tName" placeholder="@друг" /><div class="row end"><button id="tCancel" class="btn ghost">Отмена</button><button id="tOk" class="btn primary">Добавить</button></div>`;
+  $("modal2").hidden = false;
+  $("tCancel").addEventListener("click", () => { $("modal2").hidden = true; });
+  $("tOk").addEventListener("click", () => { const name = $("tName").value.trim(); if (!name) { toast("Введи @name", "bad"); return; } trusted.push({ name, key: "xxxx…yyyy", added: new Date().toISOString().slice(0, 10) }); localStorage.setItem("qxv_trusted", JSON.stringify(trusted)); $("modal2").hidden = true; renderTrusted(); toast("Контакт добавлен (демо)", "ok"); });
+});
+
+$("wrapBtn").addEventListener("click", () => {
+  const amt = parseFloat($("wrapAmt").value || 0);
+  if (!(amt > 0)) { toast("Введи количество", "bad"); return; }
+  showL3("Wrap QXV → wQXV", `<div class="kv"><span>Количество</span><strong>${amt} QXV</strong></div><div class="kv"><span>Получишь</span><strong>${amt} wQXV</strong></div><div class="kv"><span>Комиссия</span><span>0%</span></div>`, () => { pushHistory({ kind: "wrap", title: "Wrap QXV → wQXV", sub: "демо", amount: amt + " QXV", ts: Date.now() }); $("wrapResult").textContent = `✅ ${amt} QXV → ${amt} wQXV (демо)`; toast("Wrap исполнен (демо)", "ok"); renderWrap(); });
+});
+$("unwrapBtn").addEventListener("click", () => {
+  const amt = parseFloat($("wrapAmt").value || 0);
+  if (!(amt > 0)) { toast("Введи количество", "bad"); return; }
+  showL3("Unwrap wQXV → QXV", `<div class="kv"><span>Количество</span><strong>${amt} wQXV</strong></div><div class="kv"><span>Получишь</span><strong>${amt} QXV</strong></div>`, () => { pushHistory({ kind: "wrap", title: "Unwrap wQXV → QXV", sub: "демо", amount: amt + " wQXV", ts: Date.now() }); $("wrapResult").textContent = `✅ ${amt} wQXV → ${amt} QXV (демо)`; toast("Unwrap исполнен (демо)", "ok"); renderWrap(); });
+});
+
+$("exportSeedBtn").addEventListener("click", () => {
+  showL3("Экспорт сид-фразы", `<div class="seed-warn">⚠️ Покажи это только себе. Никогда не передавай сид. Любой, кто увидит эти 64 символа, получит полный доступ к кошельку.</div><div class="seed-display" id="seedOut">[загрузка…]</div><p class="muted xs">Это 32-байтный сид в hex. В будущем — BIP39 мнемоника.</p>`, async () => { try { const seed = await inv("export_seed"); $("seedOut").textContent = seed; copy(seed); } catch (e) { toast("Нужна новая версия CLI: export_seed", "bad"); } });
+});
+
+$("importSeedBtn").addEventListener("click", () => {
+  $("modal2Body").innerHTML = `<h3>Импорт кошелька</h3><label>64 hex-сида</label><input id="impSeed" placeholder="abcdef…" /><label>Новый пароль</label><input id="impPw" type="password" placeholder="••••••••" /><div class="row end"><button id="impCancel" class="btn ghost">Отмена</button><button id="impOk" class="btn primary">Импортировать</button></div>`;
+  $("modal2").hidden = false;
+  $("impCancel").addEventListener("click", () => { $("modal2").hidden = true; });
+  $("impOk").addEventListener("click", async () => { const seed = $("impSeed").value.trim(), pw = $("impPw").value; if (!/^[0-9a-f]{64}$/i.test(seed)) { toast("Сид — 64 hex-символа", "bad"); return; } if (pw.length < 8) { toast("Пароль от 8 символов", "bad"); return; } try { await inv("import_seed", { seed, password: pw }); $("modal2").hidden = true; toast("Кошелёк импортирован", "ok"); await refresh(); } catch (e) { toast(String(e), "bad"); } });
+});
+
+$("changePwBtn").addEventListener("click", () => {
+  $("modal2Body").innerHTML = `<h3>Сменить пароль</h3><label>Текущий пароль</label><input id="cpOld" type="password" /><label>Новый пароль</label><input id="cpNew" type="password" placeholder="от 8 символов" /><div class="row end"><button id="cpCancel" class="btn ghost">Отмена</button><button id="cpOk" class="btn primary">Сменить</button></div>`;
+  $("modal2").hidden = false;
+  $("cpCancel").addEventListener("click", () => { $("modal2").hidden = true; });
+  $("cpOk").addEventListener("click", async () => { const old = $("cpOld").value, nw = $("cpNew").value; if (nw.length < 8) { toast("Новый пароль от 8 символов", "bad"); return; } try { await inv("change_password", { old_password: old, new_password: nw }); $("modal2").hidden = true; toast("Пароль изменён", "ok"); } catch (e) { toast(String(e), "bad"); } });
+});
+
+$("exportFileBtn").addEventListener("click", async () => {
+  showL3("Экспорт keystore-файла", `<div class="seed-warn">⚠️ Файл зашифрован паролем. Храни в безопасном месте. Без пароля не восстановить.</div>`, async () => { try { const blob = await inv("export_keystore_file"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([new Uint8Array(blob)], { type: "application/octet-stream" })); a.download = "qxv-wallet-backup.qxv"; a.click(); toast("Файл скачан", "ok"); } catch (e) { toast("Нужна новая версия CLI: export_keystore_file", "bad"); } });
+});
+
 $("createBtn").addEventListener("click", async () => { try { if ($("pw1").value !== $("pw2").value) throw "Пароли не совпадают"; await inv("create_wallet", { password: $("pw1").value }); $("pw1").value = ""; $("pw2").value = ""; toast("Кошелёк создан", "ok"); await refresh(); } catch (e) { toast(String(e), "bad"); } });
 $("unlockBtn").addEventListener("click", async () => { try { await inv("unlock_wallet", { password: $("pwUnlock").value }); $("pwUnlock").value = ""; toast("Разблокировано", "ok"); await refresh(); } catch (e) { toast(String(e), "bad"); } });
 $("lockBtn").addEventListener("click", async () => { await inv("lock_wallet"); $("sendResult").hidden = true; await refresh(); });
 $("authVerifyToggle").addEventListener("click", () => { $("auth-verify").hidden = !$("auth-verify").hidden; });
 $("copyAddrBtn2").addEventListener("click", () => copy($("addrText2").textContent));
 $("copyEnvBtn").addEventListener("click", () => copy($("envOut").value));
-$("sendBtn").addEventListener("click", () => { try { const to = $("toInput").value.trim(), amount = $("amountInput").value.trim(); if (!/^[0-9a-fA-F]{64}$/.test(to)) throw "Адрес получателя — 64 hex-символа"; if (!/^\d+$/.test(amount)) throw "Сумма — целое число"; pending = { to, amount, body: $("memoInput").value }; $("l3To").textContent = to; $("l3Amount").textContent = amount + " QXV"; $("l3Memo").textContent = pending.body || "—"; $("l3").hidden = false; } catch (e) { toast(String(e), "bad"); } });
-$("l3Cancel").addEventListener("click", () => { $("l3").hidden = true; pending = null; });
-$("l3Confirm").addEventListener("click", async () => { try { const env = await inv("sign_tx", pending); $("envOut").value = env; $("sendResult").hidden = false; $("l3").hidden = true; pushHistory({ kind: "send", title: "Отправлено", sub: pending.to.slice(0, 16) + "…", amount: "-" + pending.amount + " QXV", ts: Date.now() }); toast("Подписано (настоящая ML-DSA+Ed25519)", "ok"); } catch (e) { toast(String(e), "bad"); $("l3").hidden = true; } });
+$("sendBtn").addEventListener("click", () => { try { const to = $("toInput").value.trim(), amount = $("amountInput").value.trim(); if (!/^[0-9a-fA-F]{64}$/.test(to)) throw "Адрес получателя — 64 hex-символа"; if (!/^\d+$/.test(amount)) throw "Сумма — целое число"; pending = { to, amount, body: $("memoInput").value }; showL3("Подтверждение отправки", `<div class="kv"><span>Кому</span><code>${to}</code></div><div class="kv"><span>Сумма</span><strong>${amount} QXV</strong></div><div class="kv"><span>Сообщение</span><span>${pending.body || "—"}</span></div>`, async () => { try { const env = await inv("sign_tx", pending); $("envOut").value = env; $("sendResult").hidden = false; pushHistory({ kind: "send", title: "Отправлено", sub: to.slice(0, 16) + "…", amount: "-" + amount + " QXV", ts: Date.now() }); toast("Подписано (настоящая ML-DSA+Ed25519)", "ok"); } catch (e) { toast(String(e), "bad"); } }); } catch (e) { toast(String(e), "bad"); } });
 function wireVerify(inputId, btnId, resultId) { $(btnId).addEventListener("click", async () => { try { const r = await inv("verify_tx", { envelope: $(inputId).value }); $(resultId).textContent = r; $(resultId).className = "pill " + (r === "VALID" ? "ok" : "bad"); } catch (e) { toast(String(e), "bad"); } }); }
 wireVerify("avInput", "avBtn", "avResult");
-$("l3").addEventListener("click", (e) => { if (e.target.classList.contains("modal-back")) { $("l3").hidden = true; pending = null; } });
-$("modal2").addEventListener("click", (e) => { if (e.target.classList.contains("modal-back")) $("modal2").hidden = true; });
-$("trPair").innerHTML = ["QXV", "BTC", "ETH", "SOL", "TON", "wQXV", "USDT"].map((s) => `<option>${s}</option>`).join("");
+$("trPair").innerHTML = ["QXV", "BTC", "ETH", "SOL", "TON", "ADA", "DOT", "AVAX", "MATIC", "BNB", "TRX", "NEAR", "APT", "wQXV", "USDT", "USDC"].map((s) => `<option>${s}</option>`).join("");
 refresh().catch((e) => toast(String(e), "bad"));
