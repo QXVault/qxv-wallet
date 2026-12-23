@@ -101,3 +101,5 @@ wireVerify("vInput", "vBtn", "vResult");
 wireVerify("avInput", "avBtn", "avResult");
 
 refresh().catch((e) => toast(String(e), "bad"));
+
+l3.addEventListener('click', (e) => { if (e.target.classList.contains('modal-back')) { l3.hidden = true; pending = null; } });
