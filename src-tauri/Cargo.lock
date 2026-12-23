@@ -2518,6 +2518,7 @@ version = "0.1.0"
 dependencies = [
  "qxv-keystore",
  "qxv-pqc",
+ "serde",
  "serde_json",
  "tauri",
  "tauri-build",

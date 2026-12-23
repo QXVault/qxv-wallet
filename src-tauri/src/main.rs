@@ -4,9 +4,14 @@ mod wallet;
 
 use std::sync::Mutex;
 use tauri::{Manager, State};
-use wallet::VaultCore;
+use wallet::{VaultCore, WalletInfo};
 
 struct AppState(Mutex<VaultCore>);
+
+#[tauri::command]
+fn list_wallets(state: State<'_, AppState>) -> Vec<WalletInfo> {
+    state.0.lock().unwrap().list_wallets()
+}
 
 #[tauri::command]
 fn has_wallet(state: State<'_, AppState>) -> bool {
@@ -19,23 +24,81 @@ fn is_unlocked(state: State<'_, AppState>) -> bool {
 }
 
 #[tauri::command]
+fn current_wallet(state: State<'_, AppState>) -> Option<String> {
+    state.0.lock().unwrap().current()
+}
+
+#[tauri::command]
 fn get_address(state: State<'_, AppState>) -> Option<String> {
     state.0.lock().unwrap().address()
 }
 
 #[tauri::command]
-fn create_wallet(password: String, state: State<'_, AppState>) -> Result<String, String> {
-    state.0.lock().unwrap().create(&password)
+fn create_wallet(
+    name: String,
+    password: String,
+    state: State<'_, AppState>,
+) -> Result<String, String> {
+    state.0.lock().unwrap().create(&name, &password)
 }
 
 #[tauri::command]
-fn unlock_wallet(password: String, state: State<'_, AppState>) -> Result<String, String> {
-    state.0.lock().unwrap().unlock(&password)
+fn unlock_wallet(
+    name: String,
+    password: String,
+    state: State<'_, AppState>,
+) -> Result<String, String> {
+    state.0.lock().unwrap().unlock(&name, &password)
+}
+
+#[tauri::command]
+fn switch_wallet(name: String, state: State<'_, AppState>) -> Result<String, String> {
+    let mut v = state.0.lock().unwrap();
+    v.switch(&name);
+    Err("locked — enter password to unlock".to_string())
 }
 
 #[tauri::command]
 fn lock_wallet(state: State<'_, AppState>) {
     state.0.lock().unwrap().lock();
+}
+
+#[tauri::command]
+fn export_seed(
+    name: String,
+    password: String,
+    state: State<'_, AppState>,
+) -> Result<String, String> {
+    state.0.lock().unwrap().export_seed(&name, &password)
+}
+
+#[tauri::command]
+fn import_seed(
+    name: String,
+    seed: String,
+    password: String,
+    state: State<'_, AppState>,
+) -> Result<String, String> {
+    state.0.lock().unwrap().import_seed(&name, &seed, &password)
+}
+
+#[tauri::command]
+fn change_password(
+    name: String,
+    old_password: String,
+    new_password: String,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    state
+        .0
+        .lock()
+        .unwrap()
+        .change_password(&name, &old_password, &new_password)
+}
+
+#[tauri::command]
+fn export_keystore_file(name: String, state: State<'_, AppState>) -> Result<Vec<u8>, String> {
+    state.0.lock().unwrap().keystore_bytes(&name)
 }
 
 #[tauri::command]
@@ -66,12 +129,19 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            list_wallets,
             has_wallet,
             is_unlocked,
+            current_wallet,
             get_address,
             create_wallet,
             unlock_wallet,
+            switch_wallet,
             lock_wallet,
+            export_seed,
+            import_seed,
+            change_password,
+            export_keystore_file,
             sign_tx,
             verify_tx
         ])

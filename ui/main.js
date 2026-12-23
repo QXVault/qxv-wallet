@@ -1,4 +1,4 @@
-const inv = window.__TAURI__.core.invoke;
+﻿const inv = window.__TAURI__.core.invoke;
 const $ = (id) => document.getElementById(id);
 let pending = null, l3Cb = null;
 let history = JSON.parse(localStorage.getItem("qxv_history") || "[]");
@@ -150,7 +150,7 @@ function renderHistory() {
 function pushHistory(tx) { history.push(tx); localStorage.setItem("qxv_history", JSON.stringify(history)); renderHistory(); }
 
 function showTab(name) {
-  const tabs = ["overview", "markets", "trade", "send", "receive", "swap", "nft", "fiat", "earn", "history", "settings", "vault", "capsules", "heirs", "recover", "wrap", "bunker", "canary", "agents"];
+  const tabs = ["overview", "markets", "trade", "send", "receive", "swap", "create-token", "nft", "fiat", "earn", "history", "settings", "vault", "capsules", "heirs", "recover", "wrap", "bunker", "canary", "agents"];
   tabs.forEach((t) => { const el = $("tab-" + t); if (el) el.hidden = t !== name; });
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   if (name === "markets") renderMarkets();
@@ -179,7 +179,7 @@ async function refresh() {
   renderTicker(); renderPortfolio(); showTab("overview");
 }
 
-if ($("createBtn")) $("createBtn").addEventListener("click", async () => { try { if ($("pw1").value !== $("pw2").value) throw "Пароли не совпадают"; await inv("create_wallet", { password: $("pw1").value }); $("pw1").value = ""; $("pw2").value = ""; toast("Кошелёк создан", "ok"); await refresh(); } catch (e) { toast(String(e), "bad"); } });
+if ($("createBtn")) $("createBtn").addEventListener("click", async () => { try { if ($("pw1").value !== $("pw2").value) throw "Пароли не совпадают"; await inv("create_wallet", { name: ($("accNameInput").value.trim() || "main"), password: $("pw1").value }); $("pw1").value = ""; $("pw2").value = ""; toast("Кошелёк создан", "ok"); await refresh(); } catch (e) { toast(String(e), "bad"); } });
 if ($("unlockBtn")) $("unlockBtn").addEventListener("click", async () => { try { await inv("unlock_wallet", { password: $("pwUnlock").value }); $("pwUnlock").value = ""; toast("Разблокировано", "ok"); await refresh(); } catch (e) { toast(String(e), "bad"); } });
 if ($("lockBtn")) $("lockBtn").addEventListener("click", async () => { await inv("lock_wallet"); if ($("sendResult")) $("sendResult").hidden = true; await refresh(); });
 if ($("authVerifyToggle")) $("authVerifyToggle").addEventListener("click", () => { if ($("auth-verify")) $("auth-verify").hidden = !$("auth-verify").hidden; });
@@ -199,7 +199,7 @@ if ($("swBtn")) $("swBtn").addEventListener("click", () => { const a = parseFloa
 if ($("trSubmit")) $("trSubmit").addEventListener("click", () => { const a = parseFloat($("trAmt").value || 0); if (!(a > 0)) { toast("Введи количество", "bad"); return; } pushHistory({ kind: "trade", title: (trSide === "buy" ? "Покупка" : "Продажа") + " (демо)", sub: trPairSym + "/USDT", amount: (trSide === "buy" ? "+" : "-") + a + " " + trPairSym, ts: Date.now() }); toast("Демо-ордер исполнен (mock)", "ok"); });
 if ($("buyTab")) $("buyTab").addEventListener("click", () => { trSide = "buy"; $("buyTab").classList.add("active"); $("sellTab").classList.remove("active"); $("trSubmit").textContent = "Купить"; });
 if ($("sellTab")) $("sellTab").addEventListener("click", () => { trSide = "sell"; $("sellTab").classList.add("active"); $("buyTab").classList.remove("active"); $("trSubmit").textContent = "Продать"; });
-if ($("addTokenBtn")) $("addTokenBtn").addEventListener("click", () => {
+// Убрано: пользовательское добавление токенов запрещено моделью
   $("modal2Body").innerHTML = `<h3>Добавить токен <span class="chip">демо</span></h3><label>Символ</label><input id="ctSym" placeholder="ABC" /><label>Цена, USD</label><input id="ctPrice" placeholder="1.50" /><label>Баланс (демо)</label><input id="ctOwn" placeholder="100" /><div class="row end"><button id="ctCancel" class="btn ghost">Отмена</button><button id="ctOk" class="btn primary">Добавить</button></div>`;
   $("modal2").hidden = false;
   $("ctCancel").addEventListener("click", () => { $("modal2").hidden = true; });
@@ -252,3 +252,60 @@ if ($("exportFileBtn")) $("exportFileBtn").addEventListener("click", () => {
   showL3("Экспорт keystore-файла", `<div class="seed-warn">⚠️ Файл зашифрован паролем. Храни в безопасном месте.</div>`, async () => { try { const blob = await inv("export_keystore_file"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([new Uint8Array(blob)], { type: "application/octet-stream" })); a.download = "qxv-wallet-backup.qxv"; a.click(); toast("Файл скачан", "ok"); } catch (e) { toast("Нужна новая версия CLI", "bad"); } });
 });
 refresh().catch((e) => toast(String(e), "bad"));
+// --- multi-account ---
+let wallets = [];
+let curName = null;
+
+async function loadWallets() {
+  wallets = await inv("list_wallets");
+  curName = await inv("current_wallet");
+}
+
+function renderAcctSwitch() {
+  const w = wallets.find((x) => x.name === curName);
+  $("acctName").textContent = curName || "—";
+  $("acctAddr").textContent = w ? w.address.slice(0, 14) + "…" : "—";
+  $("acctAva").textContent = curName ? curName[0].toUpperCase() : "Q";
+}
+
+function renderAuthLock() {
+  const box = $("auth-locked");
+  if (!box) return;
+  box.innerHTML = '<h2>Выбери кошелёк</h2><div class="acct-list">' +
+    wallets.map((w) => `<div class="acct-row" data-unlock="${w.name}"><div class="acct-ava">${w.name[0].toUpperCase()}</div><div><strong>${w.name}</strong><span class="muted">${w.address.slice(0, 18)}…</span></div><span class="muted">→</span></div>`).join("") +
+    '</div><label>Пароль<input id="pwUnlock" type="password" placeholder="••••••••" /></label><button id="unlockBtn" class="btn primary block">Разблокировать</button>';
+  let selected = wallets[0] ? wallets[0].name : null;
+  box.querySelectorAll("[data-unlock]").forEach((r) => r.addEventListener("click", () => {
+    selected = r.dataset.unlock;
+    box.querySelectorAll(".acct-row").forEach((x) => x.classList.toggle("current", x.dataset.unlock === selected));
+  }));
+  if (box.querySelector(".acct-row")) box.querySelector(".acct-row").classList.add("current");
+  $("unlockBtn").addEventListener("click", async () => {
+    try {
+      await inv("unlock_wallet", { name: selected, password: $("pwUnlock").value });
+      toast("Разблокировано", "ok"); await refresh();
+    } catch (e) { toast(String(e), "bad"); }
+  });
+}
+
+$("acctSwitch").addEventListener("click", () => {
+  $("modal2Body").innerHTML = `<h3>Кошельки</h3><div class="acct-list">` +
+    wallets.map((w) => `<div class="acct-row ${w.name === curName ? "current" : ""}" data-sel="${w.name}"><div class="acct-ava">${w.name[0].toUpperCase()}</div><div><strong>${w.name}</strong><span class="muted">${w.address.slice(0, 18)}…</span></div>${w.name === curName ? '<span class="pill ok">✓</span>' : ""}</div>`).join("") +
+    `</div><label>Новый кошелёк</label><div class="row"><input id="newAccName" placeholder="trading" /><button id="newAccBtn" class="btn primary">+</button></div>`;
+  $("modal2").hidden = false;
+  $("modal2Body").querySelectorAll("[data-sel]").forEach((r) => r.addEventListener("click", async () => {
+    try { await inv("switch_wallet", { name: r.dataset.sel }); } catch (e) {}
+    curName = r.dataset.sel; renderAcctSwitch(); renderAuthLock();
+    $("modal2").hidden = true;
+    $("view-app").hidden = true; $("view-auth").hidden = false;
+    $("auth-setup").hidden = true; $("auth-locked").hidden = false;
+  }));
+  $("newAccBtn").addEventListener("click", async () => {
+    const n = $("newAccName").value.trim();
+    if (!n) { toast("Имя обязательно", "bad"); return; }
+    $("modal2").hidden = true;
+    $("auth-setup").hidden = false; $("auth-locked").hidden = true;
+    $("view-app").hidden = true; $("view-auth").hidden = false;
+    if ($("accNameInput")) $("accNameInput").value = n;
+  });
+});
