@@ -195,7 +195,7 @@ if ($("importMnemonicBtn")) $("importMnemonicBtn").addEventListener("click", fun
   openModal('<h3>Импорт из мнемоники</h3><label>Имя кошелька</label><input id="impMnemName" value="restored" /><label>24 слова (через пробел)</label><textarea id="impMnemonic" rows="4" placeholder="abandon ability able ..."></textarea><label>Новый пароль (от 8)</label><input id="impMnemPw" type="password" /><div class="row end"><button id="impMnemCancel" class="btn ghost">Отмена</button><button id="impMnemOk" class="btn primary">Импортировать</button></div>');
   $("impMnemCancel").addEventListener("click", closeModal);
   $("impMnemOk").addEventListener("click", async function () {
-    const name = $("impMnemName").value.trim() || "restored";
+    const baseName = $("impMnemName").value.trim() || "restored"; const timestamp = Date.now().toString().slice(-6); const name = baseName + "-" + timestamp;
     const mnemonic = $("impMnemonic").value.trim();
     const pw = $("impMnemPw").value;
     if (!/^[a-z]+( [a-z]+){23}$/.test(mnemonic)) { toast("Введи 24 слова через пробел", "bad"); return; }
