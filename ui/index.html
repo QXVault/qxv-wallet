@@ -6,51 +6,111 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header>
-    <h1>🛡️ QXV Vault</h1>
-    <span id="status" class="badge">…</span>
-    <button id="lockBtn" hidden>Заблокировать</button>
-  </header>
-  <p id="error" class="error"></p>
-  <section id="setup" hidden>
-    <h2>Создать кошелёк</h2>
-    <p class="hint">Сид шифруется Argon2id + XChaCha20Poly1305. Пароль от 8 символов. Забудешь пароль — доступа нет.</p>
-    <input id="pw1" type="password" placeholder="Пароль" />
-    <input id="pw2" type="password" placeholder="Повтори пароль" />
-    <button id="createBtn">Создать</button>
-  </section>
-  <section id="locked" hidden>
-    <h2>Разблокировать</h2>
-    <input id="pwUnlock" type="password" placeholder="Пароль" />
-    <button id="unlockBtn">Разблокировать</button>
-  </section>
-  <section id="unlocked" hidden>
-    <h2>Адрес</h2>
-    <code id="addr" class="addr"></code>
-    <h2>Отправить</h2>
-    <input id="to" placeholder="Кому: 64 hex" />
-    <input id="amount" placeholder="Сумма (целое)" />
-    <input id="memo" placeholder="Сообщение (необязательно)" />
-    <button id="sendBtn">Отправить</button>
-    <div id="confirm" hidden>
+  <svg width="0" height="0" class="sr-only"><defs>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/><path d="M16 12h4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  </defs></svg>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="view-auth" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-lg"><div class="logo">Q</div><div><h1>QXV Vault</h1><p class="muted">Quantum X Vault</p></div></div>
+      <div id="auth-setup">
+        <h2>Создать кошелёк</h2>
+        <p class="muted">Сид шифруется Argon2id + XChaCha20Poly1305. Пароль от 8 символов. Забудешь — доступа нет.</p>
+        <label>Пароль<input id="pw1" type="password" placeholder="••••••••" /></label>
+        <label>Повтори пароль<input id="pw2" type="password" placeholder="••••••••" /></label>
+        <button id="createBtn" class="btn primary block">Создать кошелёк</button>
+      </div>
+      <div id="auth-locked" hidden>
+        <h2>С возвращением</h2>
+        <p class="muted">Разблокируй кошелёк паролем.</p>
+        <label>Пароль<input id="pwUnlock" type="password" placeholder="••••••••" /></label>
+        <button id="unlockBtn" class="btn primary block">Разблокировать</button>
+      </div>
+      <button id="authVerifyToggle" class="btn ghost block small">Проверить конверт без входа</button>
+      <div id="auth-verify" hidden>
+        <textarea id="avInput" rows="4" placeholder="Вставь JSON-конверт"></textarea>
+        <div class="row"><button id="avBtn" class="btn primary">Проверить</button><span id="avResult" class="pill"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="view-app" class="shell" hidden>
+    <aside class="sidebar">
+      <div class="brand"><div class="logo sm">Q</div><div><strong>QXV Vault</strong><p class="muted xs">Quantum X Vault</p></div></div>
+      <nav>
+        <button class="nav-item active" data-tab="overview"><svg class="ic"><use href="#i-wallet"/></svg>Обзор</button>
+        <button class="nav-item" data-tab="send"><svg class="ic"><use href="#i-send"/></svg>Отправить</button>
+        <button class="nav-item" data-tab="verify"><svg class="ic"><use href="#i-shield"/></svg>Проверить</button>
+      </nav>
+      <div class="side-foot">
+        <span class="pill net"><span class="dot"></span>Devnet · демо</span>
+        <button id="lockBtn" class="btn ghost block small"><svg class="ic"><use href="#i-lock"/></svg>Заблокировать</button>
+      </div>
+    </aside>
+    <main class="content">
+      <section id="tab-overview">
+        <div class="card balance">
+          <p class="muted">Баланс</p>
+          <div class="big">0 <span class="unit">QXV</span></div>
+          <p class="muted xs">Демо-сеть. Баланс появится с запуском цепи.</p>
+        </div>
+        <div class="card">
+          <div class="row between"><p class="muted">Адрес</p><button id="copyAddrBtn" class="icon-btn" title="Копировать"><svg class="ic"><use href="#i-copy"/></svg></button></div>
+          <code id="addrText" class="addr"></code>
+        </div>
+        <div class="card">
+          <p class="muted">Квантовая защита</p>
+          <ul class="feat">
+            <li><svg class="ic ok"><use href="#i-shield"/></svg>ML-DSA-65 (FIPS 204) + Ed25519 гибрид</li>
+            <li><svg class="ic ok"><use href="#i-shield"/></svg>Argon2id + XChaCha20Poly1305</li>
+            <li><svg class="ic ok"><use href="#i-shield"/></svg>Ключи только в Rust-процессе</li>
+            <li><svg class="ic ok"><use href="#i-shield"/></svg>L3-подтверждение перед подписью</li>
+          </ul>
+        </div>
+      </section>
+      <section id="tab-send" hidden>
+        <div class="card">
+          <h2>Отправить</h2>
+          <label>Кому (64 hex)<input id="toInput" placeholder="abab…" /></label>
+          <label>Сумма<input id="amountInput" placeholder="500" /></label>
+          <label>Сообщение<input id="memoInput" placeholder="на кофе" /></label>
+          <button id="sendBtn" class="btn primary">Отправить</button>
+        </div>
+        <div id="sendResult" class="card" hidden>
+          <div class="row between"><p class="muted">Подписанный конверт</p><button id="copyEnvBtn" class="icon-btn"><svg class="ic"><use href="#i-copy"/></svg></button></div>
+          <textarea id="envOut" rows="6" readonly></textarea>
+          <p class="muted xs">Совместим с CLI: сохрани в файл и проверь qxv verify.</p>
+        </div>
+      </section>
+      <section id="tab-verify" hidden>
+        <div class="card">
+          <h2>Проверить конверт</h2>
+          <p class="muted">Без пароля — как это сделал бы любой третий.</p>
+          <textarea id="vInput" rows="6" placeholder="Вставь JSON-конверт"></textarea>
+          <div class="row"><button id="vBtn" class="btn primary">Проверить</button><span id="vResult" class="pill"></span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="l3" class="modal" hidden>
+    <div class="modal-back"></div>
+    <div class="modal-card">
       <h3>L3 — подтверждение</h3>
-      <p id="confirmText"></p>
-      <button id="confirmBtn">Подтвердить и подписать</button>
-      <button id="cancelBtn">Отмена</button>
+      <p class="muted">Проверь детали перед подписью.</p>
+      <div class="kv"><span>Кому</span><code id="l3To"></code></div>
+      <div class="kv"><span>Сумма</span><strong id="l3Amount"></strong></div>
+      <div class="kv"><span>Сообщение</span><span id="l3Memo"></span></div>
+      <div class="row end"><button id="l3Cancel" class="btn ghost">Отмена</button><button id="l3Confirm" class="btn primary">Подтвердить и подписать</button></div>
     </div>
-    <div id="signed" hidden>
-      <h3>Подписанный конверт</h3>
-      <textarea id="envelope" rows="6" readonly></textarea>
-      <p class="hint">Совместим с CLI: сохрани в файл и проверь qxv verify.</p>
-    </div>
-  </section>
-  <section id="verify">
-    <h2>Проверить конверт (без пароля)</h2>
-    <textarea id="verifyInput" rows="4" placeholder="Вставь JSON-конверт"></textarea>
-    <button id="verifyBtn">Проверить</button>
-    <span id="verifyResult" class="badge"></span>
-  </section>
-  <footer>Ключи живут только в Rust-процессе. ML-DSA-65 + Ed25519. Демо: реальной сети пока нет.</footer>
+  </div>
+
   <script src="main.js"></script>
 </body>
 </html>
