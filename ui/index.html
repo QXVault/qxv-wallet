@@ -277,3 +277,41 @@
   <script src="main.js"></script>
 </body>
 </html>
+      <section id="tab-bunker" hidden>
+        <div class="card">
+          <h2>Квантовый бункер <span class="chip">демо</span></h2>
+          <p class="muted">Заведи BTC, ETH, SOL в PQC-сейф. Обёртка со STARK proof-of-reserves. Даже если квантовый компьютер взломает ECDSA — твои монеты защищены ML-DSA.</p>
+          <div class="bunker-list">
+            <div class="bunker-item"><div class="bunker-ico" style="background:#f7931a">₿</div><div><strong>BTC</strong><span class="muted">Bitcoin · ECDSA → ML-DSA</span></div><div><span class="bunker-amt">0.0312 BTC</span><button class="btn ghost small">Завести</button></div></div>
+            <div class="bunker-item"><div class="bunker-ico" style="background:#627eea">Ξ</div><div><strong>ETH</strong><span class="muted">Ethereum · ECDSA → ML-DSA</span></div><div><span class="bunker-amt">0.48 ETH</span><button class="btn ghost small">Завести</button></div></div>
+            <div class="bunker-item"><div class="bunker-ico" style="background:#14f195">S</div><div><strong>SOL</strong><span class="muted">Solana · Ed25519 → ML-DSA</span></div><div><span class="bunker-amt">12.5 SOL</span><button class="btn ghost small">Завести</button></div></div>
+          </div>
+          <p class="muted xs" style="margin-top:14px">На сети: lock на исходной цепи → mint wBTC/wETH/wSOL на QXV + STARK proof-of-reserves. Кастодиальный риск — мультисиг 3/5.</p>
+        </div>
+      </section>
+      <section id="tab-canary" hidden>
+        <div class="card">
+          <h2>Квантовая канарейка <span class="chip">демо</span></h2>
+          <p class="muted">Публичный bounty-адрес, защищённый ECDSA и ML-DSA. Кто взломает — забирает 100 000 QXV. Живой термометр квантовой угрозы.</p>
+          <div class="canary-stats">
+            <div class="cs"><span class="muted xs">Bounty</span><strong>100 000 QXV</strong></div>
+            <div class="cs"><span class="muted xs">Статус</span><strong class="up">Не взломан</strong></div>
+            <div class="cs"><span class="muted xs">Дней без взлома</span><strong id="canaryDays">0</strong></div>
+            <div class="cs"><span class="muted xs">Попыток</span><strong>0</strong></div>
+          </div>
+          <code class="addr" style="margin-top:14px">qxv1canary...0000</code>
+          <p class="muted xs" style="margin-top:10px">Адрес публикуется в блокчейне. Любой может проверить баланс. Если квантовый компьютер взломает ECDSA — деньги уйдут, и все узнают.</p>
+        </div>
+      </section>
+      <section id="tab-agents" hidden>
+        <div class="card">
+          <h2>ИИ-агенты на поводке <span class="chip">демо</span></h2>
+          <p class="muted">Policy-коридоры для ИИ-агентов: лимиты, whitelist контрагентов, бюджеты. Принуждаются цепью, а не промптом.</p>
+          <div class="agent-list">
+            <div class="agent-item"><div class="agent-ico">🤖</div><div><strong>Торговый агент</strong><span class="muted">Лимит: 1000 QXV/день · Whitelist: 5 пар</span></div><span class="pill ok">Активен</span></div>
+            <div class="agent-item"><div class="agent-ico">🤖</div><div><strong>Арбитражный агент</strong><span class="muted">Лимит: 5000 QXV/день · Whitelist: 3 биржи</span></div><span class="pill ok">Активен</span></div>
+            <div class="agent-item"><div class="agent-ico">🤖</div><div><strong>Платёжный агент</strong><span class="muted">Лимит: 500 QXV/транзакция · Whitelist: @мама, @брат</span></div><span class="pill">На паузе</span></div>
+          </div>
+          <button class="btn primary block" style="margin-top:14px" disabled>Создать агента · скоро (нужна цепь)</button>
+        </div>
+      </section>

@@ -184,3 +184,10 @@ nav{display:flex;flex-direction:column;gap:4px;flex:1}
 .heir-verified.no{background:rgba(245,158,11,.15);color:var(--warn)}
 .seed-display{background:var(--bg2);border:1px solid var(--acc);border-radius:10px;padding:14px;font-family:Consolas,monospace;font-size:13px;word-break:break-all;margin:10px 0}
 .seed-warn{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:12px;color:var(--bad);font-size:13px;margin:10px 0}
+.bunker-list,.agent-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.bunker-item,.agent-item{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.bunker-ico,.agent-ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px;color:#fff}
+.bunker-amt{font-size:16px;font-weight:600;color:var(--acc3)}
+.canary-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.cs{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.cs strong{display:block;font-size:16px;margin-top:4px}
