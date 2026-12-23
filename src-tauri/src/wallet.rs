@@ -1,11 +1,11 @@
-//! VaultCore — multi-wallet logic, testable without WebView.
+﻿//! VaultCore — multi-wallet logic, testable without WebView.
 //! Each wallet is an encrypted keystore file (<name>.qxv) in the app dir.
 //! Keys live only in this Rust process; the UI sees addresses and envelopes.
 
 use qxv_keystore::{decrypt_seed, encrypt_seed};
 use qxv_pqc::{hybrid_verify, random_seed, vk_hash, HybridKeyPair, HybridSignature, TxPayload};
 use serde::Serialize;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 #[derive(Clone, Serialize)]
 pub struct WalletInfo {
