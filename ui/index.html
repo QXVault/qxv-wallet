@@ -279,15 +279,32 @@
         <div class="card"><h2>История</h2><div id="historyList" class="tx-list"><p class="muted xs">Пока нет операций</p></div></div>
       </section>
       <section id="tab-settings" hidden>
-        <div class="card"><h2>Настройки</h2>
-          <div class="setting"><div><strong>Экспорт сид-фразы</strong><span class="muted xs">64 hex. Храни офлайн. L3-предупреждение.</span></div><button id="exportMnemonicBtn" class="btn ghost small">Мнемоника</button> <button id="exportSeedBtn" class="btn ghost small">Сид</button></div>
-          <div class="setting"><div><strong>Импорт кошелька</strong><span class="muted xs">Из 64 hex-сида</span></div><button id="importMnemonicBtn" class="btn ghost small">Из мнемоники</button> <button id="importSeedBtn" class="btn ghost small">Из сида</button></div>
-          <div class="setting"><div><strong>Сменить пароль</strong><span class="muted xs">Решифровать keystore</span></div><button id="changePwBtn" class="btn ghost small">Сменить</button></div>
-          <div class="setting"><div><strong>Скачать keystore-файл</strong><span class="muted xs">Зашифрованный .qxv для бэкапа</span></div><button id="exportFileBtn" class="btn ghost small">Скачать</button></div>
-          <div class="setting"><div><strong>Безопасность</strong><span class="muted xs">Ключи в Rust-процессе, Argon2id + XChaCha20</span></div><span class="pill ok">Защищено</span></div>
-          <div class="setting"><div><strong>Версия</strong><span class="muted xs">QXV Vault 0.3.0</span></div><span class="pill">Stage 0</span></div>
+  <div class="card">
+    <h2>Настройки</h2>
+    <div class="settings-grid">
+      <div class="setting-block">
+        <h3>Мнемоника (24 слова)</h3>
+        <p class="muted xs">Удобно записать на бумагу. Тот же секрет, что и ключ.</p>
+        <div class="setting-actions">
+          <button id="exportMnemonicBtn" class="btn ghost">Экспорт мнемоники</button>
+          <button id="importMnemonicBtn" class="btn ghost">Импорт из мнемоники</button>
         </div>
-      </section>
+      </div>
+      <div class="setting-block">
+        <h3>Ключ (64 hex)</h3>
+        <p class="muted xs">Сырой сид. Храни офлайн. L3-предупреждение.</p>
+        <div class="setting-actions">
+          <button id="exportSeedBtn" class="btn ghost">Экспорт ключа</button>
+          <button id="importSeedBtn" class="btn ghost">Импорт из ключа</button>
+        </div>
+      </div>
+    </div>
+    <div class="setting-row"><div><strong>Сменить пароль</strong><span class="muted xs">Решифровать keystore</span></div><button id="changePwBtn" class="btn ghost small">Сменить</button></div>
+    <div class="setting-row"><div><strong>Скачать keystore-файл</strong><span class="muted xs">Зашифрованный .qxv для бэкапа</span></div><button id="exportFileBtn" class="btn ghost small">Скачать</button></div>
+    <div class="setting-row"><div><strong>Безопасность</strong><span class="muted xs">Ключи в Rust-процессе, Argon2id + XChaCha20</span></div><span class="pill ok">Защищено</span></div>
+    <div class="setting-row"><div><strong>Версия</strong><span class="muted xs">QXV Vault 0.3.0</span></div><span class="pill">Stage 0</span></div>
+  </div>
+</section>
     </main>
   </div>
 

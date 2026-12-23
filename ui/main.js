@@ -209,6 +209,8 @@ if ($("importMnemonicBtn")) $("importMnemonicBtn").addEventListener("click", fun
   });
 });
 
+
+
 if ($("exportSeedBtn")) $("exportSeedBtn").addEventListener("click", function () {
   const target = curName || (wallets.length ? wallets[0].name : null);
   if (!target) { toast("Нет кошелька", "bad"); return; }
