@@ -34,12 +34,19 @@
     <aside class="sidebar">
       <div class="brand"><div class="logo sm glow">Q</div><div><strong>QXV Vault</strong><p class="muted xs">Quantum X Vault</p></div></div>
       <nav>
+        <p class="nav-group">Кошелёк</p>
         <button class="nav-item active" data-tab="overview"><svg class="ic"><use href="#i-home"/></svg>Обзор</button>
         <button class="nav-item" data-tab="send"><svg class="ic"><use href="#i-send"/></svg>Отправить</button>
         <button class="nav-item" data-tab="receive"><svg class="ic"><use href="#i-receive"/></svg>Получить</button>
+        <p class="nav-group">Биржа</p>
+        <button class="nav-item" data-tab="markets"><svg class="ic"><use href="#i-market"/></svg>Рынки</button>
+        <button class="nav-item" data-tab="trade"><svg class="ic"><use href="#i-trade"/></svg>Торги</button>
         <button class="nav-item" data-tab="swap"><svg class="ic"><use href="#i-swap"/></svg>Обменять</button>
+        <p class="nav-group">Экосистема</p>
+        <button class="nav-item" data-tab="nft"><svg class="ic"><use href="#i-nft"/></svg>NFT</button>
+        <button class="nav-item" data-tab="fiat"><svg class="ic"><use href="#i-fiat"/></svg>Фиат</button>
+        <button class="nav-item" data-tab="earn"><svg class="ic"><use href="#i-earn"/></svg>Стейкинг</button>
         <button class="nav-item" data-tab="history"><svg class="ic"><use href="#i-history"/></svg>История</button>
-        <button class="nav-item" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Настройки</button>
       </nav>
       <div class="side-foot">
         <span class="pill net"><span class="dot"></span>Devnet · демо</span>
@@ -47,40 +54,23 @@
       </div>
     </aside>
     <main class="content">
-      <header class="topbar">
-        <div class="search"><svg class="ic"><use href="#i-search"/></svg><input id="searchInput" placeholder="Поиск адреса, транзакции…" /></div>
-        <div class="top-actions">
-          <button class="icon-btn" title="Уведомления"><svg class="ic"><use href="#i-bell"/></svg><span class="badge">0</span></button>
-          <button class="icon-btn" title="Тема"><svg class="ic"><use href="#i-theme"/></svg></button>
-        </div>
-      </header>
+      <div class="ticker" id="ticker"></div>
       <section id="tab-overview">
         <div class="card portfolio">
           <div class="row between">
-            <div><p class="muted">Общий баланс</p><div class="big">0.00 <span class="unit">QXV</span></div><p class="muted xs">≈ $0.00 · демо-сеть</p></div>
-            <div class="spark"><svg id="spark" viewBox="0 0 200 60" preserveAspectRatio="none"></svg></div>
+            <div><p class="muted">Общий баланс <span class="chip">демо-данные</span></p><div class="big" id="totalUsd">$0.00</div><p class="muted xs" id="totalQxv"></p></div>
+            <div class="donut-wrap"><div id="donut" class="donut"></div></div>
           </div>
           <div class="quick-actions">
             <button class="qa" data-goto="send"><svg class="ic"><use href="#i-send"/></svg>Отправить</button>
             <button class="qa" data-goto="receive"><svg class="ic"><use href="#i-receive"/></svg>Получить</button>
             <button class="qa" data-goto="swap"><svg class="ic"><use href="#i-swap"/></svg>Обменять</button>
-            <button class="qa" data-goto="history"><svg class="ic"><use href="#i-history"/></svg>История</button>
+            <button class="qa" data-goto="trade"><svg class="ic"><use href="#i-trade"/></svg>Торги</button>
           </div>
         </div>
-        <div class="row gap">
-          <div class="card flex1">
-            <div class="row between"><h3>Активы</h3><span class="muted xs">4</span></div>
-            <div class="asset-list">
-              <div class="asset"><div class="asset-ico" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">Q</div><div class="asset-info"><strong>QXV</strong><span class="muted xs">Quantum X Vault</span></div><div class="asset-right"><span>0.00</span><span class="muted xs">≈ $0.00</span></div></div>
-              <div class="asset"><div class="asset-ico" style="background:linear-gradient(135deg,#f7931a,#ffb347)">₿</div><div class="asset-info"><strong>BTC</strong><span class="muted xs">Bitcoin</span></div><div class="asset-right"><span>0.0000</span><span class="muted xs">≈ $0.00</span></div></div>
-              <div class="asset"><div class="asset-ico" style="background:linear-gradient(135deg,#627eea,#8fa8ff)">Ξ</div><div class="asset-info"><strong>ETH</strong><span class="muted xs">Ethereum</span></div><div class="asset-right"><span>0.0000</span><span class="muted xs">≈ $0.00</span></div></div>
-              <div class="asset"><div class="asset-ico" style="background:linear-gradient(135deg,#26a17b,#4ade80)">₮</div><div class="asset-info"><strong>USDT</strong><span class="muted xs">Tether</span></div><div class="asset-right"><span>0.00</span><span class="muted xs">≈ $0.00</span></div></div>
-            </div>
-          </div>
-          <div class="card flex1">
-            <div class="row between"><h3>Последние операции</h3><button class="btn ghost small" data-goto="history">Все</button></div>
-            <div id="recentList" class="tx-list"><p class="muted xs">Пока нет операций</p></div>
-          </div>
+        <div class="card">
+          <div class="row between"><h3>Активы</h3><button id="addTokenBtn" class="btn ghost small">+ Токен</button></div>
+          <div id="assetList" class="asset-list"></div>
         </div>
         <div class="card trust">
           <div class="row between"><h3>Квантовая защита</h3><span class="pill ok">Активна</span></div>
@@ -88,7 +78,40 @@
             <div class="feat"><svg class="ic ok"><use href="#i-shield"/></svg><div><strong>ML-DSA-65</strong><span class="muted xs">FIPS 204 · постквантовая подпись</span></div></div>
             <div class="feat"><svg class="ic ok"><use href="#i-shield"/></svg><div><strong>Ed25519 гибрид</strong><span class="muted xs">Страховка от багов реализации</span></div></div>
             <div class="feat"><svg class="ic ok"><use href="#i-shield"/></svg><div><strong>Argon2id + XChaCha20</strong><span class="muted xs">Шифрование сида, 64 MiB</span></div></div>
-            <div class="feat"><svg class="ic ok"><use href="#i-shield"/></svg><div><strong>L3-подтверждение</strong><span class="muted xs">Экран проверки перед каждой подписью</span></div></div>
+            <div class="feat"><svg class="ic ok"><use href="#i-shield"/></svg><div><strong>L3-подтверждение</strong><span class="muted xs">Экран проверки перед подписью</span></div></div>
+          </div>
+        </div>
+      </section>
+      <section id="tab-markets" hidden>
+        <div class="card">
+          <div class="row between"><h2>Рынки <span class="chip">демо</span></h2><input id="mkSearch" class="mini-input" placeholder="Поиск пары…" /></div>
+          <div class="mk-head"><span>Пара</span><span>Цена</span><span>24ч</span><span>Объём 24ч</span><span>График 7д</span></div>
+          <div id="mkBody"></div>
+        </div>
+      </section>
+      <section id="tab-trade" hidden>
+        <div class="trade-grid">
+          <div class="card">
+            <div class="row between">
+              <div class="pair-head"><select id="trPair"></select><strong id="trPrice"></strong><span id="trChg" class="pill"></span></div>
+              <div class="tf"><button class="btn ghost small active">1м</button><button class="btn ghost small">15м</button><button class="btn ghost small">1ч</button></div>
+            </div>
+            <canvas id="candles" width="640" height="280"></canvas>
+          </div>
+          <div class="card ob">
+            <h3>Стакан</h3>
+            <div class="ob-head"><span>Цена (USDT)</span><span>Кол-во</span></div>
+            <div id="obAsks" class="ob-side"></div>
+            <div id="trMid" class="ob-mid"></div>
+            <div id="obBids" class="ob-side"></div>
+          </div>
+          <div class="card form">
+            <div class="side-toggle"><button id="buyTab" class="active">Купить</button><button id="sellTab">Продать</button></div>
+            <label>Цена</label><input id="trPriceIn" placeholder="рынок" />
+            <label>Количество</label><input id="trAmt" placeholder="0.00" />
+            <label>Сумма, USDT</label><input id="trTotal" placeholder="0.00" />
+            <button id="trSubmit" class="btn primary block">Купить</button>
+            <p class="muted xs">Демо-исполнение: ордер не уходит в сеть (цепь на Stage 0).</p>
           </div>
         </div>
       </section>
@@ -109,36 +132,47 @@
       <section id="tab-receive" hidden>
         <div class="card receive-card">
           <h2>Получить</h2>
-          <p class="muted">Покажи этот адрес или QR-код отправителю.</p>
           <div class="qr-wrap"><div id="qrBox" class="qr-placeholder">Адрес появится после разблокировки</div></div>
           <div class="row between"><code id="addrText2" class="addr"></code><button id="copyAddrBtn2" class="icon-btn"><svg class="ic"><use href="#i-copy"/></svg></button></div>
         </div>
       </section>
       <section id="tab-swap" hidden>
-        <div class="card">
-          <h2>Обменять</h2>
-          <p class="muted">Свапы появятся с запуском DEX.</p>
-          <div class="swap-box">
-            <div class="swap-side"><label>Отдаёшь</label><div class="swap-input"><input placeholder="0.00" /><select><option>QXV</option><option>BTC</option><option>ETH</option><option>USDT</option></select></div></div>
-            <div class="swap-arrow"><svg class="ic"><use href="#i-swap"/></svg></div>
-            <div class="swap-side"><label>Получаешь</label><div class="swap-input"><input placeholder="0.00" disabled /><select><option>USDT</option><option>QXV</option><option>BTC</option><option>ETH</option></select></div></div>
-          </div>
-          <button class="btn primary block" disabled>Скоро</button>
+        <div class="card swap-card">
+          <h2>Обменять <span class="chip">демо-котировки</span></h2>
+          <div class="swap-side"><label>Отдаёшь</label><div class="swap-input"><input id="swFromAmt" placeholder="0.00" /><select id="swFrom"></select></div><p class="muted xs" id="swFromUsd"></p></div>
+          <button id="swFlip" class="flip"><svg class="ic"><use href="#i-swap"/></svg></button>
+          <div class="swap-side"><label>Получаешь</label><div class="swap-input"><input id="swToAmt" placeholder="0.00" readonly /><select id="swTo"></select></div><p class="muted xs" id="swToUsd"></p></div>
+          <div class="swap-meta"><span>Курс</span><span id="swRate"></span></div>
+          <div class="swap-meta"><span>Комиссия 0.3%</span><span id="swFee"></span></div>
+          <button id="swBtn" class="btn primary block">Обменять</button>
         </div>
+      </section>
+      <section id="tab-nft" hidden>
+        <div class="card"><h2>Коллекция <span class="chip">демо</span></h2><div id="nftGrid" class="nft-grid"></div></div>
+      </section>
+      <section id="tab-fiat" hidden>
+        <div class="row gap">
+          <div class="card flex1"><h3>Купить QXV за fiat</h3><p class="muted xs">Через партнёров: MoonPay · Transak · Ramp</p><label>Сумма, USD</label><input placeholder="100" /><label>Оплата</label><select><option>Карта</option><option>SBP (партнёр)</option></select><button class="btn primary block" disabled>Партнёрский on-ramp · скоро</button></div>
+          <div class="card flex1"><h3>Продать за fiat</h3><p class="muted xs">Off-ramp через P2P-стражей и партнёров</p><label>Сумма, QXV</label><input placeholder="1000" /><label>Получить на</label><select><option>Карта (токен)</option><option>Счёт (токен)</option></select><button class="btn primary block" disabled>Off-ramp · скоро</button></div>
+          <div class="card flex1"><h3>NFC-оплата</h3><p class="muted xs">QXV-карта через Wirex/Solaris (партнёры)</p><div class="nfc-card">QXV •••• 4242</div><button class="btn primary block" disabled>Заказать карту · скоро</button></div>
+        </div>
+      </section>
+      <section id="tab-earn" hidden>
+        <div class="card"><h2>Стейкинг <span class="chip">условия из токеномики</span></h2><div id="earnGrid" class="earn-grid"></div></div>
       </section>
       <section id="tab-history" hidden>
         <div class="card">
-          <div class="row between"><h2>История операций</h2><div class="filters"><button class="btn ghost small active">Все</button><button class="btn ghost small">Отправленные</button><button class="btn ghost small">Полученные</button></div></div>
+          <h2>История операций</h2>
           <div id="historyList" class="tx-list"><p class="muted xs">Пока нет операций</p></div>
         </div>
       </section>
       <section id="tab-settings" hidden>
         <div class="card">
           <h2>Настройки</h2>
-          <div class="setting"><div><strong>Безопасность</strong><span class="muted xs">Ключи хранятся в Rust-процессе, зашифрованы Argon2id</span></div><span class="pill ok">Защищено</span></div>
-          <div class="setting"><div><strong>Сеть</strong><span class="muted xs">Devnet · демо-режим</span></div><span class="pill">Скоро mainnet</span></div>
-          <div class="setting"><div><strong>Тема</strong><span class="muted xs">Тёмная (по умолчанию)</span></div><span class="pill">QXV Dark</span></div>
-          <div class="setting"><div><strong>Версия</strong><span class="muted xs">QXV Vault 0.1.0</span></div><span class="pill">Stage 0</span></div>
+          <div class="setting"><div><strong>Безопасность</strong><span class="muted xs">Ключи в Rust-процессе, Argon2id + XChaCha20</span></div><span class="pill ok">Защищено</span></div>
+          <div class="setting"><div><strong>Сеть</strong><span class="muted xs">Devnet · демо-данные рынка</span></div><span class="pill">Скоро mainnet</span></div>
+          <div class="setting"><div><strong>Рыночные данные</strong><span class="muted xs">demo-data.js — симуляция до запуска RPC</span></div><span class="pill">Демо</span></div>
+          <div class="setting"><div><strong>Версия</strong><span class="muted xs">QXV Vault 0.2.0</span></div><span class="pill">Stage 0</span></div>
         </div>
       </section>
     </main>
@@ -154,20 +188,26 @@
       <div class="row end"><button id="l3Cancel" class="btn ghost">Отмена</button><button id="l3Confirm" class="btn primary">Подтвердить и подписать</button></div>
     </div>
   </div>
+  <div id="modal2" class="modal" hidden>
+    <div class="modal-back"></div>
+    <div class="modal-card" id="modal2Body"></div>
+  </div>
   <svg width="0" height="0" class="sr-only"><defs>
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7Z"/></symbol>
     <symbol id="i-receive" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
     <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 10h14l-4-4"/><path d="M17 14H3l4 4"/></symbol>
     <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-market" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></symbol>
+    <symbol id="i-trade" viewBox="0 0 24 24"><path d="M9 3v12"/><path d="m6 9 3 6 3-6"/><path d="M15 21V9"/><path d="m12 15 3-6 3 6"/></symbol>
+    <symbol id="i-nft" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4-8 8"/></symbol>
+    <symbol id="i-fiat" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-earn" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
-    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
-    <symbol id="i-theme" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
   </defs></svg>
+  <script src="demo-data.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

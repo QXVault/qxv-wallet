@@ -108,3 +108,54 @@ nav{display:flex;flex-direction:column;gap:4px;flex:1}
 ::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 ::-webkit-scrollbar-thumb:hover{background:var(--line2)}
+.nav-group{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--mut2);margin:14px 0 4px;padding-left:12px}
+.ticker{display:flex;gap:28px;overflow:hidden;background:var(--surf3);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:16px;white-space:nowrap}
+.ticker .tk{display:inline-flex;gap:8px;align-items:center;font-size:13px;flex-shrink:0}
+.ticker .tk b{font-weight:600}
+.up{color:var(--ok)} .down{color:var(--bad)}
+.chip{background:rgba(245,158,11,.15);color:var(--warn);border:1px solid rgba(245,158,11,.35);border-radius:6px;font-size:10px;padding:2px 8px;margin-left:8px;vertical-align:2px;font-weight:600}
+.donut{width:110px;height:110px;border-radius:50%;position:relative}
+.donut::after{content:"";position:absolute;inset:22px;border-radius:50%;background:var(--surf)}
+.mk-head,.mk-row{display:grid;grid-template-columns:1.4fr 1fr .8fr 1.2fr 1fr;gap:12px;align-items:center;padding:10px 12px}
+.mk-head{color:var(--mut2);font-size:12px;border-bottom:1px solid var(--line)}
+.mk-row{border-bottom:1px solid var(--line);cursor:pointer;transition:.15s}
+.mk-row:hover{background:rgba(124,58,237,.06)}
+.mk-pair{display:flex;align-items:center;gap:10px;font-weight:600}
+.mini-input{margin:0;width:200px;padding:8px 12px;font-size:13px}
+.trade-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.trade-grid .form{grid-column:2;grid-row:2}
+.pair-head{display:flex;gap:12px;align-items:center}
+.pair-head select{width:auto;margin:0}
+.tf{display:flex;gap:4px}
+#candles{width:100%;height:280px;margin-top:12px}
+.ob h3{margin-bottom:8px}
+.ob-head,.ob-row{display:grid;grid-template-columns:1fr 1fr;font-size:12px;font-family:Consolas,monospace}
+.ob-head{color:var(--mut2);padding:4px 0}
+.ob-row{position:relative;padding:4px 0}
+.ob-row .bar{position:absolute;top:0;bottom:0;right:0;opacity:.12}
+.ob-row.ask .bar{background:var(--bad)} .ob-row.bid .bar{background:var(--ok)}
+.ob-row.ask{color:var(--bad)} .ob-row.bid{color:var(--ok)}
+.ob-row span:last-child{text-align:right}
+.ob-mid{font-size:16px;font-weight:700;padding:8px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:6px 0}
+.side-toggle{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg2);border-radius:10px;padding:4px;margin-bottom:8px}
+.side-toggle button{border:0;background:transparent;color:var(--mut);padding:9px;border-radius:8px;cursor:pointer;font-weight:600}
+.side-toggle button.active{background:var(--ok);color:#04120c}
+.side-toggle.sell-active button.active{background:var(--bad);color:#fff}
+.nft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.nft-card{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surf2)}
+.nft-art{height:120px;position:relative}
+.nft-badge{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);border-radius:6px;font-size:10px;padding:3px 8px;color:var(--acc3)}
+.nft-body{padding:12px}
+.nft-body strong{display:block;font-size:14px}
+.earn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.earn-card{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.earn-card .apy{font-size:26px;font-weight:700;color:var(--ok)}
+.nfc-card{background:linear-gradient(135deg,var(--acc),#0ea5e9);border-radius:14px;padding:18px;font-family:Consolas,monospace;letter-spacing:2px;margin:14px 0}
+.asset-row{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:12px;align-items:center;padding:12px;border-radius:10px}
+.asset-row:hover{background:rgba(124,58,237,.06)}
+.asset-spark{width:80px;height:28px}
+.asset-spark path{fill:none;stroke-width:1.5}
+.asset-acts{display:flex;gap:6px}
+.swap-card{max-width:480px;margin:0 auto}
+.flip{display:block;margin:-10px auto;background:var(--surf3);border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--acc);cursor:pointer;position:relative;z-index:2}
+.swap-meta{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:10px}
