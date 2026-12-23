@@ -1,4 +1,4 @@
-const inv = window.__TAURI__.core.invoke;
+﻿const inv = window.__TAURI__.core.invoke;
 const $ = (id) => document.getElementById(id);
 let pending = null, l3Cb = null;
 let history = JSON.parse(localStorage.getItem("qxv_history") || "[]");
@@ -171,8 +171,19 @@ if ($("nftAddTraitBtn")) $("nftAddTraitBtn").addEventListener("click", addTraitR
 if ($("nftCreateBtn")) $("nftCreateBtn").addEventListener("click", function () { const collection = $("nftCollection").value.trim(), name = $("nftName").value.trim(); if (!collection || !name) { toast("Заполни коллекцию и название", "bad"); return; } nfts.push({ collection: collection, name: name, desc: $("nftDesc").value.trim(), image: $("nftImage").value || "🎨", bg: $("nftBg").value, supply: parseInt($("nftSupply").value || 1), royalty: parseInt($("nftRoyalty").value || 0), traits: getTraits(), contract: genContract(), created: Date.now() }); localStorage.setItem("qxv_nfts", JSON.stringify(nfts)); renderNfts(); toast(name + " создан (демо)", "ok"); $("nftName").value = ""; $("nftDesc").value = ""; $("nftTraits").innerHTML = ""; });
 if ($("nftPreviewBtn")) $("nftPreviewBtn").addEventListener("click", function () { const traits = getTraits(); openModal('<h3>Превью NFT</h3><div class="nft-preview"><div class="nft-preview-img" style="background:' + $("nftBg").value + '">' + ($("nftImage").value || "🎨") + '</div><div class="nft-preview-body"><strong>' + ($("nftName").value || "NFT") + '</strong><span class="muted">' + ($("nftCollection").value || "Collection") + '</span><p class="muted xs">' + ($("nftDesc").value || "—") + "</p>" + (traits.length ? '<div class="nft-preview-traits">' + traits.map(function (t) { return '<span class="trait-chip"><strong>' + t.type + ":</strong> " + t.value + "</span>"; }).join("") + "</div>" : "") + '</div></div><div class="row end"><button id="nftPrevClose" class="btn ghost">Закрыть</button></div>'); $("nftPrevClose").addEventListener("click", closeModal); });
 
-if ($("exportSeedBtn")) $("exportSeedBtn").addEventListener("click", function () { showL3("Экспорт сид-фразы", '<div class="seed-warn">⚠️ Никогда не передавай сид.</div><div class="seed-display" id="seedOut">[введи пароль ниже]</div><label>Пароль кошелька</label><input id="seedPw" type="password" /><div class="row end"><button id="seedShow" class="btn primary">Показать и скопировать</button></div>', function () {});
-  $("seedShow").addEventListener("click", async function () { try { const seed = await inv("export_seed", { name: curName, password: $("seedPw").value }); $("seedOut").textContent = seed; copy(seed); } catch (e) { toast(String(e), "bad"); } }); });
+if ($("exportSeedBtn")) $("exportSeedBtn").addEventListener("click", function () {
+  const target = curName || (wallets.length ? wallets[0].name : null);
+  if (!target) { toast("Нет кошелька", "bad"); return; }
+  showL3("Экспорт сид-фразы", '<div class="seed-warn">⚠️ Никогда не передавай эти 64 hex-символа. Кто их увидит — получит полный доступ ко всем монетам.</div><div class="seed-display" id="seedOut">[введи пароль и нажми кнопку]</div><label>Пароль кошелька «' + target + '»</label><input id="seedPw" type="password" /><div class="row end"><button id="seedShow" class="btn primary">Показать и скопировать</button></div>', function () {});
+  $("seedShow").addEventListener("click", async function () {
+    try {
+      const seed = await inv("export_seed", { name: target, password: $("seedPw").value });
+      $("seedOut").textContent = seed;
+      toast("Сид скопирован — 64 hex-символа", "ok");
+    } catch (e) { toast(String(e), "bad"); }
+  });
+});
+
 if ($("importSeedBtn")) $("importSeedBtn").addEventListener("click", function () { openModal('<h3>Импорт кошелька</h3><label>Имя</label><input id="impName" value="restored" /><label>64 hex-сида</label><input id="impSeed" placeholder="abcdef…" /><label>Новый пароль</label><input id="impPw" type="password" /><div class="row end"><button id="impCancel" class="btn ghost">Отмена</button><button id="impOk" class="btn primary">Импортировать</button></div>');
   $("impCancel").addEventListener("click", closeModal); $("impOk").addEventListener("click", async function () { const seed = $("impSeed").value.trim(), pw = $("impPw").value; if (!/^[0-9a-f]{64}$/i.test(seed)) { toast("Сид — 64 hex", "bad"); return; } if (pw.length < 8) { toast("Пароль от 8", "bad"); return; } try { await inv("import_seed", { name: $("impName").value.trim() || "restored", seed: seed, password: pw }); closeModal(); toast("Импортирован", "ok"); await refresh(); } catch (e) { toast(String(e), "bad"); } }); });
 if ($("changePwBtn")) $("changePwBtn").addEventListener("click", function () { openModal('<h3>Сменить пароль</h3><label>Текущий</label><input id="cpOld" type="password" /><label>Новый (от 8)</label><input id="cpNew" type="password" /><div class="row end"><button id="cpCancel" class="btn ghost">Отмена</button><button id="cpOk" class="btn primary">Сменить</button></div>');
