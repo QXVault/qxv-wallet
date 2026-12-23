@@ -1,0 +1,14 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0d1117; color: #e6edf3; font-family: 'Segoe UI', sans-serif; padding: 24px; max-width: 860px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+h1 { font-size: 22px; } h2 { font-size: 16px; margin: 18px 0 8px; } h3 { font-size: 14px; margin: 12px 0 6px; }
+section { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+input, textarea { width: 100%; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-radius: 6px; padding: 10px; margin: 4px 0; font-family: Consolas, monospace; }
+button { background: #7c3aed; color: white; border: 0; border-radius: 6px; padding: 10px 16px; margin: 6px 6px 0 0; cursor: pointer; }
+button:hover { background: #6d28d9; }
+.badge { background: #21262d; border-radius: 20px; padding: 4px 12px; font-size: 13px; }
+.badge.ok { background: #14532d; } .badge.bad { background: #7f1d1d; }
+.addr { display: block; word-break: break-all; background: #0d1117; padding: 10px; border-radius: 6px; font-size: 13px; }
+.hint { color: #8b949e; font-size: 13px; margin: 6px 0; }
+.error { color: #f85149; min-height: 20px; margin-bottom: 8px; }
+footer { color: #8b949e; font-size: 12px; margin-top: 16px; }

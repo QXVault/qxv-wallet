@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>QXV Vault</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <h1>🛡️ QXV Vault</h1>
+    <span id="status" class="badge">…</span>
+    <button id="lockBtn" hidden>Заблокировать</button>
+  </header>
+  <p id="error" class="error"></p>
+  <section id="setup" hidden>
+    <h2>Создать кошелёк</h2>
+    <p class="hint">Сид шифруется Argon2id + XChaCha20Poly1305. Пароль от 8 символов. Забудешь пароль — доступа нет.</p>
+    <input id="pw1" type="password" placeholder="Пароль" />
+    <input id="pw2" type="password" placeholder="Повтори пароль" />
+    <button id="createBtn">Создать</button>
+  </section>
+  <section id="locked" hidden>
+    <h2>Разблокировать</h2>
+    <input id="pwUnlock" type="password" placeholder="Пароль" />
+    <button id="unlockBtn">Разблокировать</button>
+  </section>
+  <section id="unlocked" hidden>
+    <h2>Адрес</h2>
+    <code id="addr" class="addr"></code>
+    <h2>Отправить</h2>
+    <input id="to" placeholder="Кому: 64 hex" />
+    <input id="amount" placeholder="Сумма (целое)" />
+    <input id="memo" placeholder="Сообщение (необязательно)" />
+    <button id="sendBtn">Отправить</button>
+    <div id="confirm" hidden>
+      <h3>L3 — подтверждение</h3>
+      <p id="confirmText"></p>
+      <button id="confirmBtn">Подтвердить и подписать</button>
+      <button id="cancelBtn">Отмена</button>
+    </div>
+    <div id="signed" hidden>
+      <h3>Подписанный конверт</h3>
+      <textarea id="envelope" rows="6" readonly></textarea>
+      <p class="hint">Совместим с CLI: сохрани в файл и проверь qxv verify.</p>
+    </div>
+  </section>
+  <section id="verify">
+    <h2>Проверить конверт (без пароля)</h2>
+    <textarea id="verifyInput" rows="4" placeholder="Вставь JSON-конверт"></textarea>
+    <button id="verifyBtn">Проверить</button>
+    <span id="verifyResult" class="badge"></span>
+  </section>
+  <footer>Ключи живут только в Rust-процессе. ML-DSA-65 + Ed25519. Демо: реальной сети пока нет.</footer>
+  <script src="main.js"></script>
+</body>
+</html>

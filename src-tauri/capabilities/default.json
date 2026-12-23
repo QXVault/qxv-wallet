@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "QXV Vault main window: core defaults only",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

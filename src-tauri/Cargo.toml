@@ -1,0 +1,16 @@
+[package]
+name = "qxv-wallet"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "Apache-2.0"
+description = "QXV Vault desktop wallet: hybrid PQC keys in Rust, minimal IPC, strict CSP"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+qxv-pqc = { git = "https://github.com/QXVault/qxv-core" }
+qxv-keystore = { git = "https://github.com/QXVault/qxv-core" }
