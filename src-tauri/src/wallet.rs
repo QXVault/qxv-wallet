@@ -1,4 +1,4 @@
-//! VaultCore — multi-wallet logic, testable without WebView.
+﻿//! VaultCore — multi-wallet logic, testable without WebView.
 //! Each wallet = encrypted keystore file (<name>.qxv) + sidecar (<name>.addr).
 //! Keys live only in this Rust process; the UI sees addresses and envelopes.
 
@@ -214,6 +214,37 @@ impl VaultCore {
             std::fs::read(self.path_of(name)).map_err(|_| format!("wallet '{name}' not found"))?;
         let seed = decrypt_seed(&blob, old).map_err(|_| "wrong current password".to_string())?;
         std::fs::write(self.path_of(name), encrypt_seed(&seed, new)).map_err(|e| e.to_string())
+    }
+
+
+    /// Export 24-word mnemonic for the wallet (requires password).
+    pub fn export_mnemonic(&self, name: &str, password: &str) -> Result<String, String> {
+        let blob = std::fs::read(self.path_of(name)).map_err(|_| format!("wallet '{}' not found", name))?;
+        let seed = decrypt_seed(&blob, password).map_err(|_| "wrong password".to_string())?;
+        qxv_bip39::seed_to_mnemonic_24(&seed)
+    }
+
+    /// Import wallet from 24-word mnemonic.
+    pub fn import_mnemonic(&mut self, name: &str, mnemonic: &str, password: &str) -> Result<String, String> {
+        if !valid_name(name) {
+            return Err("bad wallet name".to_string());
+        }
+        if self.path_of(name).exists() {
+            return Err(format!("wallet '{}' already exists", name));
+        }
+        if password.len() < 8 {
+            return Err("password must be at least 8 characters".to_string());
+        }
+        let seed = qxv_bip39::mnemonic_24_to_seed(mnemonic)?;
+        std::fs::create_dir_all(&self.dir).map_err(|e| e.to_string())?;
+        let kp = HybridKeyPair::from_seed(&seed);
+        let addr = hex_encode(&vk_hash(&kp.pq_verifying_key_bytes()));
+        std::fs::write(self.path_of(name), encrypt_seed(&seed, password)).map_err(|e| e.to_string())?;
+        std::fs::write(self.dir.join(format!("{}.addr", name)), &addr).map_err(|e| e.to_string())?;
+        self.key = Some(kp);
+        self.current = Some(name.to_string());
+        self.nonce = 0;
+        Ok(addr)
     }
 
     pub fn keystore_bytes(&self, name: &str) -> Result<Vec<u8>, String> {
