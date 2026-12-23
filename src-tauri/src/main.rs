@@ -101,6 +101,17 @@ fn verify_tx(envelope: String) -> Result<String, String> {
     VaultCore::verify(&envelope)
 }
 
+
+#[tauri::command]
+fn export_mnemonic(name: String, password: String, state: State<'_, AppState>) -> Result<String, String> {
+    state.0.lock().unwrap().export_mnemonic(&name, &password)
+}
+
+#[tauri::command]
+fn import_mnemonic(name: String, mnemonic: String, password: String, state: State<'_, AppState>) -> Result<String, String> {
+    state.0.lock().unwrap().import_mnemonic(&name, &mnemonic, &password)
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -118,7 +129,9 @@ fn main() {
             unlock_wallet,
             lock_wallet,
             export_seed,
+              export_mnemonic,
             import_seed,
+              import_mnemonic,
             change_password,
             export_keystore_file,
             sign_tx,
