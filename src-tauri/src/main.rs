@@ -12,27 +12,22 @@ struct AppState(Mutex<VaultCore>);
 fn list_wallets(state: State<'_, AppState>) -> Vec<WalletInfo> {
     state.0.lock().unwrap().list_wallets()
 }
-
 #[tauri::command]
 fn has_wallet(state: State<'_, AppState>) -> bool {
     state.0.lock().unwrap().has_wallet()
 }
-
 #[tauri::command]
 fn is_unlocked(state: State<'_, AppState>) -> bool {
     state.0.lock().unwrap().is_unlocked()
 }
-
 #[tauri::command]
 fn current_wallet(state: State<'_, AppState>) -> Option<String> {
     state.0.lock().unwrap().current()
 }
-
 #[tauri::command]
 fn get_address(state: State<'_, AppState>) -> Option<String> {
     state.0.lock().unwrap().address()
 }
-
 #[tauri::command]
 fn create_wallet(
     name: String,
@@ -41,7 +36,6 @@ fn create_wallet(
 ) -> Result<String, String> {
     state.0.lock().unwrap().create(&name, &password)
 }
-
 #[tauri::command]
 fn unlock_wallet(
     name: String,
@@ -50,19 +44,10 @@ fn unlock_wallet(
 ) -> Result<String, String> {
     state.0.lock().unwrap().unlock(&name, &password)
 }
-
-#[tauri::command]
-fn switch_wallet(name: String, state: State<'_, AppState>) -> Result<String, String> {
-    let mut v = state.0.lock().unwrap();
-    v.switch(&name);
-    Err("locked — enter password to unlock".to_string())
-}
-
 #[tauri::command]
 fn lock_wallet(state: State<'_, AppState>) {
     state.0.lock().unwrap().lock();
 }
-
 #[tauri::command]
 fn export_seed(
     name: String,
@@ -71,7 +56,6 @@ fn export_seed(
 ) -> Result<String, String> {
     state.0.lock().unwrap().export_seed(&name, &password)
 }
-
 #[tauri::command]
 fn import_seed(
     name: String,
@@ -81,7 +65,6 @@ fn import_seed(
 ) -> Result<String, String> {
     state.0.lock().unwrap().import_seed(&name, &seed, &password)
 }
-
 #[tauri::command]
 fn change_password(
     name: String,
@@ -95,12 +78,10 @@ fn change_password(
         .unwrap()
         .change_password(&name, &old_password, &new_password)
 }
-
 #[tauri::command]
 fn export_keystore_file(name: String, state: State<'_, AppState>) -> Result<Vec<u8>, String> {
     state.0.lock().unwrap().keystore_bytes(&name)
 }
-
 #[tauri::command]
 fn sign_tx(
     to: String,
@@ -115,7 +96,6 @@ fn sign_tx(
         .as_secs();
     state.0.lock().unwrap().sign(&to, amount, &body, now)
 }
-
 #[tauri::command]
 fn verify_tx(envelope: String) -> Result<String, String> {
     VaultCore::verify(&envelope)
@@ -136,7 +116,6 @@ fn main() {
             get_address,
             create_wallet,
             unlock_wallet,
-            switch_wallet,
             lock_wallet,
             export_seed,
             import_seed,

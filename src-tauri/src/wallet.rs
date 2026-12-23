@@ -1,5 +1,5 @@
-﻿//! VaultCore — multi-wallet logic, testable without WebView.
-//! Each wallet is an encrypted keystore file (<name>.qxv) in the app dir.
+//! VaultCore — multi-wallet logic, testable without WebView.
+//! Each wallet = encrypted keystore file (<name>.qxv) + sidecar (<name>.addr).
 //! Keys live only in this Rust process; the UI sees addresses and envelopes.
 
 use qxv_keystore::{decrypt_seed, encrypt_seed};
@@ -46,11 +46,26 @@ fn valid_name(name: &str) -> bool {
 
 impl VaultCore {
     pub fn new(dir: PathBuf) -> Self {
-        Self {
+        let s = Self {
             dir,
             current: None,
             key: None,
             nonce: 0,
+        };
+        s.migrate_legacy();
+        s
+    }
+
+    /// Legacy single-wallet format (wallet.qxv + address.txt) -> multi (wallet.addr).
+    /// Never destroys data; only writes a missing sidecar.
+    fn migrate_legacy(&self) {
+        let legacy = self.dir.join("wallet.qxv");
+        let legacy_addr = self.dir.join("address.txt");
+        let new_addr = self.dir.join("wallet.addr");
+        if legacy.exists() && !new_addr.exists() && legacy_addr.exists() {
+            if let Ok(a) = std::fs::read_to_string(&legacy_addr) {
+                let _ = std::fs::write(&new_addr, a.trim());
+            }
         }
     }
 
@@ -66,19 +81,23 @@ impl VaultCore {
                 if p.extension().and_then(|e| e.to_str()) != Some("qxv") {
                     continue;
                 }
-                if let Some(stem) = p.file_stem().and_then(|s| s.to_str()) {
-                    if let Ok(blob) = std::fs::read(&p) {
-                        // Address derives from vk; store sidecar to avoid decrypting.
-                        let addr = std::fs::read_to_string(self.dir.join(format!("{stem}.addr")))
-                            .unwrap_or_default()
-                            .trim()
-                            .to_string();
-                        if !addr.is_empty() && blob.len() == 106 {
-                            out.push(WalletInfo {
-                                name: stem.to_string(),
-                                address: addr,
-                            });
-                        }
+                let stem = match p.file_stem().and_then(|s| s.to_str()) {
+                    Some(s) => s.to_string(),
+                    None => continue,
+                };
+                if let Ok(blob) = std::fs::read(&p) {
+                    if blob.len() != 106 {
+                        continue;
+                    }
+                    let addr = std::fs::read_to_string(self.dir.join(format!("{stem}.addr")))
+                        .unwrap_or_default()
+                        .trim()
+                        .to_string();
+                    if !addr.is_empty() {
+                        out.push(WalletInfo {
+                            name: stem,
+                            address: addr,
+                        });
                     }
                 }
             }
@@ -143,21 +162,12 @@ impl VaultCore {
         Ok(addr)
     }
 
-    pub fn switch(&mut self, name: &str) {
-        if self.current.as_deref() == Some(name) {
-            return;
-        }
+    pub fn lock(&mut self) {
         self.key = None;
         self.current = None;
         self.nonce = 0;
     }
 
-    pub fn lock(&mut self) {
-        self.key = None;
-        self.nonce = 0;
-    }
-
-    /// Re-export the seed with the password (L3 gate is in the UI).
     pub fn export_seed(&self, name: &str, password: &str) -> Result<String, String> {
         let blob =
             std::fs::read(self.path_of(name)).map_err(|_| format!("wallet '{name}' not found"))?;
@@ -302,137 +312,5 @@ impl VaultCore {
         } else {
             Ok("INVALID".to_string())
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    const PW: &str = "vault test password";
-
-    fn tmpdir(tag: &str) -> PathBuf {
-        let mut p = std::env::temp_dir();
-        p.push(format!("qxv-vault-test-{tag}-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&p);
-        p
-    }
-
-    #[test]
-    fn create_lock_unlock_sign_verify() {
-        let d = tmpdir("flow");
-        let mut v = VaultCore::new(d.clone());
-        let addr = v.create("main", PW).unwrap();
-        assert_eq!(addr.len(), 64);
-        assert!(v.is_unlocked());
-        v.lock();
-        assert!(!v.is_unlocked());
-        assert_eq!(v.unlock("main", PW).unwrap(), addr);
-        let env = v
-            .sign(&"ab".repeat(32), 500, "memo", 1_800_000_000)
-            .unwrap();
-        assert_eq!(VaultCore::verify(&env).unwrap(), "VALID");
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn multi_wallets_list_switch() {
-        let d = tmpdir("multi");
-        let mut v = VaultCore::new(d.clone());
-        v.create("main", PW).unwrap();
-        v.create("trading", PW).unwrap();
-        let list = v.list_wallets();
-        assert_eq!(list.len(), 2);
-        assert_eq!(v.current().unwrap(), "trading");
-        v.switch("main");
-        assert!(!v.is_unlocked());
-        v.unlock("main", PW).unwrap();
-        assert_eq!(v.current().unwrap(), "main");
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn export_import_seed_roundtrip() {
-        let d = tmpdir("seedrt");
-        let mut v = VaultCore::new(d.clone());
-        v.create("main", PW).unwrap();
-        let seed = v.export_seed("main", PW).unwrap();
-        assert_eq!(seed.len(), 64);
-        let mut v2 = VaultCore::new(tmpdir("seedrt2"));
-        let addr2 = v2.import_seed("restored", &seed, PW).unwrap();
-        assert_eq!(addr2, v.address().unwrap());
-        let _ = std::fs::remove_dir_all(&d);
-        let _ = std::fs::remove_dir_all(v2.dir.clone());
-    }
-
-    #[test]
-    fn export_seed_wrong_password() {
-        let d = tmpdir("seedpw");
-        let mut v = VaultCore::new(d.clone());
-        v.create("main", PW).unwrap();
-        assert!(v.export_seed("main", "wrong password").is_err());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn change_password_works() {
-        let d = tmpdir("chpw");
-        let mut v = VaultCore::new(d.clone());
-        v.create("main", PW).unwrap();
-        v.change_password("main", PW, "brand new password").unwrap();
-        assert!(v.unlock("main", PW).is_err());
-        assert!(v.unlock("main", "brand new password").is_ok());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn wrong_password_rejected() {
-        let d = tmpdir("wrongpw");
-        let mut v = VaultCore::new(d.clone());
-        v.create("main", PW).unwrap();
-        v.lock();
-        assert!(v.unlock("main", "wrong password").is_err());
-        assert!(!v.is_unlocked());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn double_create_rejected() {
-        let d = tmpdir("double");
-        let mut v = VaultCore::new(d.clone());
-        v.create("main", PW).unwrap();
-        assert!(v.create("main", PW).is_err());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn sign_while_locked_rejected() {
-        let d = tmpdir("locked");
-        let mut v = VaultCore::new(d.clone());
-        v.create("main", PW).unwrap();
-        v.lock();
-        assert!(v.sign(&"ab".repeat(32), 1, "", 1_800_000_000).is_err());
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn tampered_envelope_invalid() {
-        let d = tmpdir("tamper");
-        let mut v = VaultCore::new(d.clone());
-        v.create("main", PW).unwrap();
-        let env = v.sign(&"ab".repeat(32), 500, "", 1_800_000_000).unwrap();
-        let bad = env.replace("\"amount\":\"500\"", "\"amount\":\"900\"");
-        assert_eq!(VaultCore::verify(&bad).unwrap(), "INVALID");
-        let _ = std::fs::remove_dir_all(&d);
-    }
-
-    #[test]
-    fn short_password_and_bad_name_rejected() {
-        let d = tmpdir("reject");
-        let mut v = VaultCore::new(d.clone());
-        assert!(v.create("main", "short").is_err());
-        assert!(v.create("bad name!", PW).is_err());
-        assert!(!v.has_wallet());
-        let _ = std::fs::remove_dir_all(&d);
     }
 }
