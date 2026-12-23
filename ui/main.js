@@ -179,6 +179,13 @@ if ($("exportSeedBtn")) $("exportSeedBtn").addEventListener("click", function ()
     try {
       const seed = await inv("export_seed", { name: target, password: $("seedPw").value });
       $("seedOut").textContent = seed;
+      const ta = document.createElement("textarea");
+      ta.value = seed;
+      ta.className = "sr-only";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
       toast("Сид скопирован — 64 hex-символа", "ok");
     } catch (e) { toast(String(e), "bad"); }
   });
