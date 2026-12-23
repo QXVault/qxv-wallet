@@ -210,3 +210,30 @@ nav{display:flex;flex-direction:column;gap:4px;flex:1}
 .step-num{width:32px;height:32px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0}
 .token-step strong{display:block;font-size:14px;margin-bottom:4px}
 .token-step .muted{font-size:12px}
+.token-form,.nft-form{margin-top:16px}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+.form-col label{margin:0 0 4px;font-size:12px}
+.form-col input,.form-col select,.form-col textarea{margin:0}
+textarea{resize:vertical;min-height:60px}
+.tk-list,.nft-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
+.tk-card,.nft-card-item{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.tk-card .tk-header,.nft-card-item .nft-header{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.tk-ico,.nft-ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--acc)}
+.tk-card strong,.nft-card-item strong{display:block;font-size:15px}
+.tk-card .muted,.nft-card-item .muted{font-size:12px}
+.tk-meta,.nft-meta{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);margin:8px 0}
+.tk-meta span,.nft-meta span{display:flex;justify-content:space-between}
+.tk-actions,.nft-actions{display:flex;gap:6px;margin-top:10px}
+.wrapped-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.wrapped-item{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.wrapped-ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px;color:#fff}
+.trait-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:end}
+.trait-row input{margin:0}
+.trait-row button{margin:0;height:38px}
+.nft-preview{width:100%;max-width:320px;margin:16px auto;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.nft-preview-img{height:240px;display:grid;place-items:center;font-size:80px}
+.nft-preview-body{padding:14px;background:var(--surf)}
+.nft-preview-body strong{display:block;font-size:16px;margin-bottom:4px}
+.nft-preview-body .muted{font-size:12px}
+.nft-preview-traits{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.trait-chip{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:11px}

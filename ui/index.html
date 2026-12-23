@@ -48,7 +48,7 @@
         <button class="nav-item" data-tab="capsules"><svg class="ic"><use href="#i-capsule"/></svg>Капсулы</button>
         <button class="nav-item" data-tab="heirs"><svg class="ic"><use href="#i-heir"/></svg>Наследство</button>
         <button class="nav-item" data-tab="recover"><svg class="ic"><use href="#i-recover"/></svg>Восстановление</button>
-        <button class="nav-item" data-tab="create-token"><svg class="ic"><use href="#i-create-token"/></svg>Создать токен</button><button class="nav-item" data-tab="nft"><svg class="ic"><use href="#i-nft"/></svg>NFT</button>
+        <button class="nav-item" data-tab="create-token"><svg class="ic"><use href="#i-create-token"/></svg>Создать токен</button><button class="nav-item" data-tab="create-nft"><svg class="ic"><use href="#i-create-nft"/></svg>Создать NFT</button><button class="nav-item" data-tab="nft"><svg class="ic"><use href="#i-nft"/></svg>NFT</button>
         <button class="nav-item" data-tab="fiat"><svg class="ic"><use href="#i-fiat"/></svg>Фиат</button>
         <button class="nav-item" data-tab="earn"><svg class="ic"><use href="#i-earn"/></svg>Стейкинг</button>
         <button class="nav-item" data-tab="history"><svg class="ic"><use href="#i-history"/></svg>История</button>
@@ -219,6 +219,113 @@
         </div>
       </section>
             <section id="tab-create-token" hidden>
+  <div class="card">
+    <h2>Создать токен <span class="chip">модерация QXV</span></h2>
+    <p class="muted">Пользовательские токены создаются через Clin-контракт с обязательным аудитом. Листинг — через модерацию QXV.</p>
+    <div class="token-form">
+      <div class="form-row">
+        <div class="form-col">
+          <label>Название токена</label>
+          <input id="tkName" placeholder="Quantum Dollar" />
+        </div>
+        <div class="form-col">
+          <label>Символ (3-5 букв)</label>
+          <input id="tkSymbol" placeholder="QD" maxlength="5" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-col">
+          <label>Общее предложение</label>
+          <input id="tkSupply" type="number" placeholder="1000000000" />
+        </div>
+        <div class="form-col">
+          <label>Decimals</label>
+          <input id="tkDecimals" type="number" value="18" min="0" max="18" />
+        </div>
+      </div>
+      <label>Описание</label>
+      <textarea id="tkDesc" rows="3" placeholder="Что делает этот токен?"></textarea>
+      <label>Иконка (emoji)</label>
+      <input id="tkIcon" placeholder="💎" maxlength="2" />
+      <label>Тип токена</label>
+      <select id="tkType">
+        <option value="utility">Utility (утилитарный)</option>
+        <option value="governance">Governance (управление)</option>
+        <option value="stablecoin">Stablecoin (стейблкоин)</option>
+        <option value="meme">Meme (мем)</option>
+        <option value="nft-collection">NFT Collection</option>
+      </select>
+      <h3 style="margin-top:16px">Токеномика</h3>
+      <div class="form-row">
+        <div class="form-col"><label>Команда (%)</label><input id="tkTeam" type="number" value="10" min="0" max="100" /></div>
+        <div class="form-col"><label>Ликвидность (%)</label><input id="tkLiquidity" type="number" value="40" min="0" max="100" /></div>
+        <div class="form-col"><label>Стейкинг (%)</label><input id="tkStaking" type="number" value="30" min="0" max="100" /></div>
+        <div class="form-col"><label>Маркетинг (%)</label><input id="tkMarketing" type="number" value="20" min="0" max="100" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-col"><label>Vesting команды (мес)</label><input id="tkVesting" type="number" value="12" min="0" /></div>
+        <div class="form-col"><label>Cliff (мес)</label><input id="tkCliff" type="number" value="3" min="0" /></div>
+        <div class="form-col"><label>Burn при транзакциях (%)</label><input id="tkBurn" type="number" value="0" min="0" max="10" step="0.1" /></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button id="tkPreviewBtn" class="btn ghost">Превью</button>
+        <button id="tkCreateBtn" class="btn primary">Создать токен</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Мои токены <span class="chip" id="tkCount">0</span></h3>
+    <div id="tkList" class="tk-list"><p class="muted xs">Пока нет созданных токенов</p></div>
+  </div>
+  <div class="card">
+    <h3>Обёрнутые монеты (только QXV)</h3>
+    <p class="muted xs">wBTC, wETH, wQXV создаются <strong>только командой QXV</strong> через qxv-bridge + STARK proof-of-reserves. Пользователи не могут создавать обёртки.</p>
+    <div class="wrapped-list">
+      <div class="wrapped-item"><div class="wrapped-ico" style="background:#f7931a">₿</div><div><strong>wBTC</strong><span class="muted">Wrapped Bitcoin · 1:1 к BTC</span></div><span class="muted">Контракт: 0x2260…fac1</span></div>
+      <div class="wrapped-item"><div class="wrapped-ico" style="background:#627eea">Ξ</div><div><strong>wETH</strong><span class="muted">Wrapped Ethereum · 1:1 к ETH</span></div><span class="muted">Контракт: 0xC02a…aaa2</span></div>
+      <div class="wrapped-item"><div class="wrapped-ico" style="background:#7c3aed">W</div><div><strong>wQXV</strong><span class="muted">Wrapped QXV · 1:1 к QXV</span></div><span class="muted">Контракт: 0xQXV…wqxv</span></div>
+    </div>
+  </div>
+</section>
+<section id="tab-create-nft" hidden>
+  <div class="card">
+    <h2>Создать NFT <span class="chip">QC-721 стандарт</span></h2>
+    <p class="muted">Создавай NFT-коллекции с атрибутами, роялти и превью. Провенанс на STARK.</p>
+    <div class="nft-form">
+      <div class="form-row">
+        <div class="form-col">
+          <label>Название коллекции</label>
+          <input id="nftCollection" placeholder="Quantum Apes" />
+        </div>
+        <div class="form-col">
+          <label>Название NFT</label>
+          <input id="nftName" placeholder="Ape #1" />
+        </div>
+      </div>
+      <label>Описание</label>
+      <textarea id="nftDesc" rows="3" placeholder="Описание NFT или коллекции"></textarea>
+      <label>Изображение (emoji или URL)</label>
+      <input id="nftImage" placeholder="🦍" maxlength="4" />
+      <label>Фон (CSS gradient)</label>
+      <input id="nftBg" placeholder="linear-gradient(135deg,#7c3aed,#06b6d4)" value="linear-gradient(135deg,#7c3aed,#06b6d4)" />
+      <h3 style="margin-top:16px">Атрибуты (traits)</h3>
+      <div id="nftTraits"></div>
+      <button id="nftAddTraitBtn" class="btn ghost small">+ Добавить атрибут</button>
+      <div class="form-row" style="margin-top:16px">
+        <div class="form-col"><label>Supply (кол-во копий)</label><input id="nftSupply" type="number" value="1" min="1" /></div>
+        <div class="form-col"><label>Royalty (%)</label><input id="nftRoyalty" type="number" value="5" min="0" max="50" /></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button id="nftPreviewBtn" class="btn ghost">Превью</button>
+        <button id="nftCreateBtn" class="btn primary">Создать NFT</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Мои NFT <span class="chip" id="nftCount">0</span></h3>
+    <div id="nftList" class="nft-list"><p class="muted xs">Пока нет созданных NFT</p></div>
+  </div>
+</section>
         <div class="card">
           <h2>Создать токен <span class="chip">модерация QXV</span></h2>
           <p class="muted">Пользовательские токены создаются через Clin-контракт с обязательным аудитом. Листинг — через модерацию QXV (защита от скама).</p>
@@ -274,7 +381,7 @@
     <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
     <symbol id="i-market" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 3 3 5-6"/></symbol>
     <symbol id="i-trade" viewBox="0 0 24 24"><path d="M9 3v12"/><path d="m6 9 3 6 3-6"/><path d="M15 21V9"/><path d="m12 15 3-6 3 6"/></symbol>
-    <symbol id="i-create-token" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></symbol><symbol id="i-nft" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4-8 8"/></symbol>
+    <symbol id="i-create-nft" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4-8 8"/></symbol><symbol id="i-create-token" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></symbol><symbol id="i-nft" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4-4-8 8"/></symbol>
     <symbol id="i-fiat" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-earn" viewBox="0 0 24 24"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>

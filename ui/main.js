@@ -150,13 +150,13 @@ function renderHistory() {
 function pushHistory(tx) { history.push(tx); localStorage.setItem("qxv_history", JSON.stringify(history)); renderHistory(); }
 
 function showTab(name) {
-  const tabs = ["overview", "markets", "trade", "send", "receive", "swap", "create-token", "nft", "fiat", "earn", "history", "settings", "vault", "capsules", "heirs", "recover", "wrap", "bunker", "canary", "agents"];
+  const tabs = ["overview", "markets", "trade", "send", "receive", "swap", "create-token", "create-nft", "nft", "fiat", "earn", "history", "settings", "vault", "capsules", "heirs", "recover", "wrap", "bunker", "canary", "agents"];
   tabs.forEach((t) => { const el = $("tab-" + t); if (el) el.hidden = t !== name; });
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   if (name === "markets") renderMarkets();
   if (name === "trade") renderTrade();
   if (name === "swap") renderSwap();
-  if (name === "nft") renderNft();
+  if (name === "create-token") renderTokens(); if (name === "create-nft") renderNfts(); if (name === "nft") renderNft();
   if (name === "earn") renderEarn();
   if (name === "history") renderHistory();
   if (name === "capsules") renderCapsules();
